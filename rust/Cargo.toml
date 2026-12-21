@@ -1,0 +1,14 @@
+[workspace]
+members = ["tactus-core", "uniffi-bindgen"]
+resolver = "2"
+
+[workspace.dependencies]
+uniffi = "0.33"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# Only debug info is stripped: uniffi-bindgen reads the metadata
+# from the library's symbols. AGP strips the rest when packaging the APK.
+strip = "debuginfo"

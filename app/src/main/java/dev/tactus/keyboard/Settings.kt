@@ -1,0 +1,67 @@
+package dev.tactus.keyboard
+
+import android.content.Context
+
+/** The settings the user picks in the app. The keyboard reads them again every time it opens. */
+class Settings(context: Context) {
+    private val prefs = context.prefs()
+
+    var suggestions: Boolean
+        get() = prefs.getBoolean(SUGGESTIONS, true)
+        set(value) = prefs.edit().putBoolean(SUGGESTIONS, value).apply()
+
+    var autocorrect: Boolean
+        get() = prefs.getBoolean(AUTOCORRECT, true)
+        set(value) = prefs.edit().putBoolean(AUTOCORRECT, value).apply()
+
+    var autoCaps: Boolean
+        get() = prefs.getBoolean(AUTO_CAPS, true)
+        set(value) = prefs.edit().putBoolean(AUTO_CAPS, value).apply()
+
+    var doubleSpacePeriod: Boolean
+        get() = prefs.getBoolean(DOUBLE_SPACE_PERIOD, true)
+        set(value) = prefs.edit().putBoolean(DOUBLE_SPACE_PERIOD, value).apply()
+
+    var keyHeight: KeyHeight
+        get() = KeyHeight.entries.firstOrNull { it.name == prefs.getString(KEY_HEIGHT, null) } ?: KeyHeight.NORMAL
+        set(value) = prefs.edit().putString(KEY_HEIGHT, value.name).apply()
+
+    var longPress: LongPress
+        get() = LongPress.entries.firstOrNull { it.name == prefs.getString(LONG_PRESS, null) } ?: LongPress.NORMAL
+        set(value) = prefs.edit().putString(LONG_PRESS, value.name).apply()
+
+    var signatureKey: Boolean
+        get() = prefs.getBoolean(SIGNATURE_KEY, true)
+        set(value) = prefs.edit().putBoolean(SIGNATURE_KEY, value).apply()
+
+    var vibration: Boolean
+        get() = prefs.getBoolean(VIBRATION, true)
+        set(value) = prefs.edit().putBoolean(VIBRATION, value).apply()
+
+    var sound: Boolean
+        get() = prefs.getBoolean(SOUND, false)
+        set(value) = prefs.edit().putBoolean(SOUND, value).apply()
+
+    var checkUpdates: Boolean
+        get() = prefs.getBoolean(CHECK_UPDATES, true)
+        set(value) = prefs.edit().putBoolean(CHECK_UPDATES, value).apply()
+
+    /** Height of each row. Normal is Google's keyboard's. */
+    enum class KeyHeight(val dp: Float) { LOW(42f), NORMAL(46f), HIGH(52f) }
+
+    /** How long to hold a key to see its variants. Normal is Google's. */
+    enum class LongPress(val ms: Long) { FAST(200L), NORMAL(300L), SLOW(450L) }
+
+    private companion object {
+        const val SUGGESTIONS = "suggestions"
+        const val AUTOCORRECT = "autocorrect"
+        const val AUTO_CAPS = "auto_caps"
+        const val DOUBLE_SPACE_PERIOD = "double_space_period"
+        const val KEY_HEIGHT = "key_height"
+        const val LONG_PRESS = "long_press"
+        const val SIGNATURE_KEY = "signature_key"
+        const val VIBRATION = "vibration"
+        const val SOUND = "sound"
+        const val CHECK_UPDATES = "check_updates"
+    }
+}

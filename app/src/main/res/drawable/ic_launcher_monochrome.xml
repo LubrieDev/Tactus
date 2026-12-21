@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour version for the themed icons of Android 13+. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M29.0,37H34.0Q37.0,37 37.0,40V45Q37.0,48 34.0,48H29.0Q26.0,48 26.0,45V40Q26.0,37 29.0,37Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M44.0,37H49.0Q52.0,37 52.0,40V45Q52.0,48 49.0,48H44.0Q41.0,48 41.0,45V40Q41.0,37 44.0,37Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M59.0,37H64.0Q67.0,37 67.0,40V45Q67.0,48 64.0,48H59.0Q56.0,48 56.0,45V40Q56.0,37 59.0,37Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M74.0,37H79.0Q82.0,37 82.0,40V45Q82.0,48 79.0,48H74.0Q71.0,48 71.0,45V40Q71.0,37 74.0,37Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M29.0,52H34.0Q37.0,52 37.0,55V60Q37.0,63 34.0,63H29.0Q26.0,63 26.0,60V55Q26.0,52 29.0,52Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M44.0,52H49.0Q52.0,52 52.0,55V60Q52.0,63 49.0,63H44.0Q41.0,63 41.0,60V55Q41.0,52 44.0,52Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M74.0,52H79.0Q82.0,52 82.0,55V60Q82.0,63 79.0,63H74.0Q71.0,63 71.0,60V55Q71.0,52 74.0,52Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M44.0,67H64.0Q67.0,67 67.0,70V72Q67.0,75 64.0,75H44.0Q41.0,75 41.0,72V70Q41.0,67 44.0,67Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M59.0,52H64.0Q67.0,52 67.0,55V60Q67.0,63 64.0,63H59.0Q56.0,63 56.0,60V55Q56.0,52 59.0,52Z" />
+</vector>

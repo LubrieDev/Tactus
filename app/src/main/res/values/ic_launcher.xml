@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- They follow the system theme, like the rest of the interface. -->
+    <color name="ic_launcher_background">#F9F9F9</color>
+    <color name="ic_launcher_foreground">#191919</color>
+</resources>

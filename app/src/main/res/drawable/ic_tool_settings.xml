@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.65 stroke with round caps. Source: Axioma (artwork/icons/settings.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="24dp"
+    android:viewportWidth="28"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M11.5,3h5l0.5,2.5 1.5,0.9 2.4,-0.8 2.5,4.3 -1.9,1.7v1.8l1.9,1.7 -2.5,4.3 -2.4,-0.8 -1.5,0.9 -0.5,2.5h-5l-0.5,-2.5 -1.5,-0.9 -2.4,0.8 -2.5,-4.3L6.5,13v-1.8L4.6,9.5l2.5,-4.3 2.4,0.8 1.5,-0.9z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17.2,12A3.2,3.2 0,1 1,10.8 12A3.2,3.2 0,1 1,17.2 12z" />
+</vector>

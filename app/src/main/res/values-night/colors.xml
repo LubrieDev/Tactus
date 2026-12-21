@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ordo design system, dark theme: what rises gets lighter. -->
+<resources>
+    <color name="keyboard_bg">#191919</color>
+    <color name="key_bg">#2A2A2A</color>
+    <color name="key_mod_bg">#1F1F1F</color>
+    <color name="key_border">#17FFFFFF</color>
+    <!-- States as layers: selected .10. -->
+    <color name="key_pressed_overlay">#1AFFFFFF</color>
+    <color name="popup_bg">#303030</color>
+    <color name="popup_border">#26FFFFFF</color>
+
+    <!-- Text: primary .93, dimmed .58, faint .40. -->
+    <color name="key_text">#EFEFEF</color>
+    <color name="text_dim">#9E9E9E</color>
+    <color name="key_hint">#757575</color>
+    <color name="strip_text">#9E9E9E</color>
+
+    <color name="primary_bg">#EFEFEF</color>
+    <color name="primary_text">#191919</color>
+
+    <color name="key_accent">#BA5B3C</color>
+    <color name="accent_text">#CB846D</color>
+    <color name="accent_tint">#2EBA5B3C</color>
+    <color name="key_accent_text">#FFFFFF</color>
+
+    <color name="window_bg">#191919</color>
+    <!-- App: cards and boxed lists; field fill on hover or when on. -->
+    <color name="card_bg">#1F1F1F</color>
+    <color name="field_hover">#17FFFFFF</color>
+    <color name="field_bg">#0FFFFFFF</color>
+</resources>

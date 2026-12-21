@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The UniFFI bindings check at runtime whether java.lang.ref.Cleaner exists. -->
+    <issue id="NewApi">
+        <ignore path="build/generated/**" />
+    </issue>
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+</lint>

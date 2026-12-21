@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Tactus</string>
+    <string name="ime_name" translatable="false">Tactus</string>
+    <string name="subtype_es">Spanish</string>
+
+    <string name="main_tagline">A keyboard that learns how you type</string>
+    <string name="status_active">Active</string>
+    <string name="status_inactive">Not enabled</string>
+
+    <string name="setup_title">Set up Tactus</string>
+    <string name="setup_body">Two steps and you can start typing with it.</string>
+    <string name="setup_enable">Enable it in the system settings</string>
+    <string name="setup_enable_button">Open</string>
+    <string name="setup_select">Choose it as your keyboard</string>
+    <string name="setup_select_button">Choose</string>
+    <string name="change_keyboard">Switch keyboard</string>
+
+    <string name="group_try">Try it</string>
+    <string name="test_hint">Type here to try your settings</string>
+
+    <string name="group_writing">Typing</string>
+    <string name="setting_suggestions">Suggestions</string>
+    <string name="setting_suggestions_sub">Words above the keyboard as you type</string>
+    <string name="setting_autocorrect">Autocorrect</string>
+    <string name="setting_autocorrect_sub">On space. Backspace right after undoes it</string>
+    <string name="setting_auto_caps">Auto-capitalization</string>
+    <string name="setting_auto_caps_sub">At the start of a sentence</string>
+    <string name="setting_double_space">Double-space period</string>
+    <string name="setting_double_space_sub">Two spaces in a row type “. ”</string>
+
+    <string name="group_keyboard">Keyboard</string>
+    <string name="setting_key_height">Key height</string>
+    <string name="key_height_low">Low</string>
+    <string name="key_height_normal">Normal</string>
+    <string name="key_height_high">High</string>
+    <string name="setting_long_press">Long press</string>
+    <string name="setting_long_press_sub">How long to hold for ñ, accents and symbols</string>
+    <string name="long_press_fast">Fast</string>
+    <string name="long_press_normal">Normal</string>
+    <string name="long_press_slow">Slow</string>
+    <string name="setting_signature">Highlight the L</string>
+    <string name="setting_signature_sub">In terracotta, like the key in the icon</string>
+
+    <string name="group_feedback">On touch</string>
+    <string name="setting_vibration">Vibration</string>
+    <string name="setting_vibration_sub">Also follows the system setting</string>
+    <string name="setting_sound">Sound</string>
+    <string name="setting_sound_sub">At the system volume</string>
+
+    <string name="group_learning">Learning</string>
+    <string name="learning_words">Words you keep</string>
+    <string name="learning_words_none">None yet. They are added when you undo a correction</string>
+    <plurals name="learning_words_count">
+        <item quantity="one">%d word that is no longer corrected</item>
+        <item quantity="other">%d words that are no longer corrected</item>
+    </plurals>
+    <string name="learning_words_clear">Clear</string>
+    <string name="learning_words_cleared">They will be corrected again.</string>
+    <string name="learning_touch">Where you tap</string>
+    <string name="learning_touch_sub">Tactus fits the keys to your fingers</string>
+    <string name="learning_touch_reset">Reset</string>
+    <string name="reset_touch_done">Tactus will learn again where you tap.</string>
+
+    <string name="about">Tactus %1$s · tactus-core engine %2$s</string>
+    <string name="core_error">Could not load the Rust engine: %1$s</string>
+
+    <string name="tool_settings">Settings</string>
+    <string name="tool_clipboard">Clipboard</string>
+    <string name="tool_undo">Undo</string>
+    <string name="tool_redo">Redo</string>
+    <string name="tool_select_all">Select all</string>
+    <string name="tool_cancel_selection">Clear selection</string>
+    <string name="tool_cursor_left">Move cursor left</string>
+    <string name="tool_cursor_right">Move cursor right</string>
+    <string name="tool_copy">Copy</string>
+    <string name="tool_cut">Cut</string>
+    <string name="tool_clear_all">Delete all text</string>
+    <string name="clipboard_empty">What you copy will show up here.</string>
+    <string name="clipboard_clear">Clear</string>
+    <string name="clipboard_close">Close clipboard</string>
+    <string name="clipboard_remove">Remove</string>
+    <string name="clipboard_remove_hint">Long press to remove</string>
+    <string name="suggestion_verbatim">“%1$s”</string>
+
+    <!-- Updates -->
+    <string name="group_updates">Updates</string>
+    <string name="setting_updates">Check for updates</string>
+    <string name="setting_updates_sub">Once a day when you open the app, on GitHub. Nothing is downloaded until you tap “Update now”. The keyboard never uses the network.</string>
+    <string name="update_available">Tactus %1$s is available</string>
+    <string name="update_available_sub">A new version was published on GitHub.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_view">View release</string>
+    <string name="update_title">Update to Tactus %1$s</string>
+    <string name="update_downloading">Downloading %1$s…</string>
+    <string name="update_progress">%1$d %% · %2$s of %3$s</string>
+    <string name="update_installing">Confirm the installation in the Android window. Tactus closes for a moment while it updates.</string>
+    <string name="update_permission">To install it, Android needs your permission. Turn on “Allow from this source” and come back: the update continues by itself.</string>
+    <string name="update_allow">Allow</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_close">Close</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_failed_download">Could not download the update: %1$s</string>
+    <string name="update_failed_install">Could not install the update: %1$s</string>
+    <string name="update_err_network">check your Internet connection.</string>
+    <string name="update_err_cancelled">the download was cancelled.</string>
+    <string name="update_err_incomplete">the file arrived incomplete; nothing was installed.</string>
+    <string name="update_err_checksum">its SHA-256 sum does not match the one GitHub published; nothing was installed.</string>
+    <string name="update_err_not_tactus">the file is not Tactus.</string>
+    <string name="update_err_not_newer">the file is not newer than the installed version.</string>
+    <string name="update_err_other_key">this copy of Tactus is signed with another key (a build of your own). Uninstall it and install the APK from the release page.</string>
+    <string name="update_err_aborted">the installation was cancelled.</string>
+    <string name="update_err_storage">there is not enough free space.</string>
+    <string name="update_err_unknown">Android did not say why.</string>
+
+</resources>

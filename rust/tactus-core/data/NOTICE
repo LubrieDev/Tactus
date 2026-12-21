@@ -1,0 +1,6 @@
+es_words.txt is derived from dictionaries/es_wordlist.combined.gz of the Android Open
+Source Project (packages/inputmethods/LatinIME), licensed under Apache 2.0:
+https://android.googlesource.com/platform/packages/inputmethods/LatinIME/
+
+Changes: only alphabetic words with frequency >= 40 are kept, without abbreviations
+or words marked as offensive, in the format "word<TAB>frequency" (0-255).
