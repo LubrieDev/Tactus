@@ -7,7 +7,10 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
@@ -18,8 +21,11 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputContentInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import dev.tactus.core.EditAction
 import dev.tactus.core.Key
 import dev.tactus.core.KeyAlternative
@@ -52,13 +58,16 @@ class TactusIme : InputMethodService() {
     private var keysSinceSave = 0
 
     // Memory only: what is copied may be private and must not be stored on disk.
-    private val clipHistory = ArrayDeque<String>()
+    private val clipHistory = ArrayDeque<Clip>()
     private val clipboard by lazy { getSystemService(ClipboardManager::class.java) }
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { rememberClip(copied = true) }
 
     // What the user removed is still on the system clipboard: without this, it would come
     // back when the panel opens. A new copy does bring it back.
     private val dismissedClips = mutableSetOf<String>()
+
+    // Copying an image into the cache takes a moment: it is done off the main thread.
+    private val imageWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     // What “Clear all” deleted, so that Undo also restores it in fields without their own
     // history. It is forgotten as soon as anything else is done.
@@ -79,6 +88,8 @@ class TactusIme : InputMethodService() {
         prefs().getString(PREF_USER_WORDS, null)?.let(engine::importUserWords)
         prefs().registerOnSharedPreferenceChangeListener(prefsListener)
         clipboard?.addPrimaryClipChangedListener(clipListener)
+        // What a previous run left behind is not in the history.
+        ClipImages.clear(this)
     }
 
     override fun onDestroy() {
@@ -87,6 +98,8 @@ class TactusIme : InputMethodService() {
         super.onDestroy()
         prefs().unregisterOnSharedPreferenceChangeListener(prefsListener)
         clipboard?.removePrimaryClipChangedListener(clipListener)
+        imageWorker.shutdownNow()
+        ClipImages.clear(this)
         saveLearning()
         counter.close()
         touchModel.close()
@@ -385,14 +398,28 @@ class TactusIme : InputMethodService() {
         refreshViews()
     }
 
-    private fun pasteClip(text: String) {
+    private fun pasteClip(clip: Clip) {
         val ic = currentInputConnection ?: return
         ic.finishComposingText()
         engine.reset()
         touchModel.interrupt()
-        ic.commitText(text, 1)
+        when (clip) {
+            is Clip.Text -> ic.commitText(clip.text, 1)
+            is Clip.Image -> pasteImage(ic, clip)
+        }
         recomputeAutoCaps()
         refreshViews()
+    }
+
+    /** An image goes in only if the field says it takes that type (messaging apps, notes…). */
+    private fun pasteImage(ic: InputConnection, clip: Clip.Image) {
+        val accepted = currentInputEditorInfo?.contentMimeTypes.orEmpty()
+            .any { ClipDescription.compareMimeTypes(clip.mime, it) }
+        val description = ClipDescription(getString(R.string.clipboard_image), arrayOf(clip.mime))
+        val content = InputContentInfo(ClipImages.uri(this, clip.file), description)
+        if (!accepted || !ic.commitContent(content, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)) {
+            Toast.makeText(this, R.string.clipboard_image_refused, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**
@@ -400,15 +427,19 @@ class TactusIme : InputMethodService() {
      * is deleted from there too: otherwise it would come back as soon as Android closed the keyboard
      * to free memory, or when the system puts the same text back, which some phones do.
      */
-    private fun forgetClips(texts: List<String>) {
-        dismissedClips += texts
-        clipHistory.removeAll(texts.toSet())
+    private fun forgetClips(clips: List<Clip>) {
+        val keys = clips.map { it.key }.toSet()
+        dismissedClips += keys
+        clipHistory.removeAll(clips.toSet())
+        clips.filterIsInstance<Clip.Image>().forEach(ClipImages::delete)
         val current = try {
-            clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+            clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.let { item ->
+                item.uri?.toString() ?: item.coerceToText(this)?.toString()
+            }
         } catch (e: SecurityException) {
             null
         }
-        if (current != null && current in texts) {
+        if (current != null && current in keys) {
             try {
                 clipboard?.clearPrimaryClip()
             } catch (e: SecurityException) {
@@ -424,11 +455,41 @@ class TactusIme : InputMethodService() {
         val sensitive = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
         if (sensitive) return
-        val text = clip.getItemAt(0).coerceToText(this)?.toString()?.takeIf { it.isNotBlank() } ?: return
+        val item = clip.getItemAt(0)
+        val imageType = (0 until clip.description.mimeTypeCount).map(clip.description::getMimeType)
+            .firstOrNull { it.startsWith("image/") }
+        val uri = item.uri
+        if (imageType != null && uri != null) {
+            rememberImage(uri, imageType, copied)
+            return
+        }
+        val text = item.coerceToText(this)?.toString()?.takeIf { it.isNotBlank() } ?: return
         if (copied) dismissedClips -= text else if (text in dismissedClips) return
-        clipHistory.remove(text)
-        clipHistory.addFirst(text)
-        while (clipHistory.size > MAX_CLIPS) clipHistory.removeLast()
+        addToHistory(Clip.Text(text))
+    }
+
+    private fun rememberImage(uri: Uri, mime: String, copied: Boolean) {
+        val key = uri.toString()
+        if (copied) dismissedClips -= key else if (key in dismissedClips) return
+        // Already there (the panel was opened again): nothing to copy.
+        clipHistory.firstOrNull { it.key == key }?.let { addToHistory(it); return }
+        try {
+            imageWorker.execute {
+                val image = ClipImages.save(this, uri, mime) ?: return@execute
+                Handler(Looper.getMainLooper()).post { addToHistory(image) }
+            }
+        } catch (e: java.util.concurrent.RejectedExecutionException) {
+            // The keyboard is closing.
+        }
+    }
+
+    private fun addToHistory(clip: Clip) {
+        // The same picture copied from somewhere else is the same file.
+        clipHistory.removeAll { it == clip || (it is Clip.Image && clip is Clip.Image && it.file == clip.file) }
+        clipHistory.addFirst(clip)
+        while (clipHistory.size > MAX_CLIPS) {
+            (clipHistory.removeLast() as? Clip.Image)?.let(ClipImages::delete)
+        }
         clipboardPanel?.takeIf { it.visibility == View.VISIBLE }?.show(clipHistory)
     }
 

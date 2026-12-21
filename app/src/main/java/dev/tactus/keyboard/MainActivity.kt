@@ -31,6 +31,8 @@ import kotlin.concurrent.thread
  * Ordo page: header, status card and groups with the title outside the box.
  */
 class MainActivity : Activity() {
+    private companion object { const val PICK_FONT = 41 }
+
 
     private val imm by lazy { getSystemService(InputMethodManager::class.java) }
     private val settings by lazy { Settings(this) }
@@ -111,6 +113,7 @@ class MainActivity : Activity() {
                     listOf(R.string.long_press_fast, R.string.long_press_normal, R.string.long_press_slow),
                     settings.longPress.ordinal,
                 ) { settings.longPress = Settings.LongPress.entries[it] },
+                glyphFontRow(),
                 switchRow(R.string.setting_signature, R.string.setting_signature_sub, settings.signatureKey) {
                     settings.signatureKey = it
                 }.view,
@@ -471,6 +474,86 @@ class MainActivity : Activity() {
             block(top = 10f),
         )
         return column
+    }
+
+    private lateinit var glyphHolder: FrameLayout
+
+    /** The key typeface: Default, the one the user added (if any) and “+” to add one. */
+    private fun glyphFontRow(): View {
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(14f), px(12f), px(14f), px(14f))
+        }
+        column.addView(text(getString(R.string.setting_glyph_font), 15f, R.color.key_text))
+        column.addView(text(getString(R.string.setting_glyph_font_sub), 13f, R.color.text_dim), block(top = 2f))
+        glyphHolder = FrameLayout(this)
+        column.addView(glyphHolder, block(top = 10f))
+        showGlyphFont()
+        return column
+    }
+
+    private fun showGlyphFont() {
+        val custom = settings.customFontName?.takeIf { java.io.File(filesDir, "glyph_font.ttf").isFile }
+        val labels = buildList {
+            add(getString(R.string.glyph_font_default))
+            if (custom != null) add(custom)
+            add("+")
+        }
+        val plus = labels.lastIndex
+        val chosen = when (settings.glyphFont) {
+            GlyphFont.DEFAULT -> 0
+            GlyphFont.CUSTOM -> if (custom != null) 1 else 0
+        }
+        glyphHolder.removeAllViews()
+        glyphHolder.addView(
+            OrdoSegmented(this, labels).apply {
+                select(chosen)
+                contentDescription = getString(R.string.setting_glyph_font)
+                onSelect = { index ->
+                    when {
+                        index == plus -> {
+                            // Back to what was chosen until a font is actually added.
+                            select(chosen)
+                            pickFont()
+                        }
+                        index == 0 -> settings.glyphFont = GlyphFont.DEFAULT
+                        else -> settings.glyphFont = GlyphFont.CUSTOM
+                    }
+                    if (index != plus) showGlyphFont()
+                }
+            },
+        )
+    }
+
+    private fun pickFont() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/ttf", "font/otf", "font/sfnt", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream"))
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, PICK_FONT)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != PICK_FONT || resultCode != RESULT_OK || uri == null) return
+        thread(name = "tactus-font-import") {
+            val name = GlyphFonts.import(this, uri)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                if (name == null) {
+                    toast(R.string.glyph_font_invalid)
+                } else {
+                    settings.customFontName = name
+                    settings.glyphFont = GlyphFont.CUSTOM
+                    showGlyphFont()
+                }
+            }
+        }
     }
 
     private class ActionRow(val view: View, val subtitle: TextView, val action: View)

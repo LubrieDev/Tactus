@@ -3,6 +3,7 @@ package dev.tactus.keyboard
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
@@ -11,7 +12,9 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -23,8 +26,8 @@ import android.widget.TextView
 @SuppressLint("ViewConstructor")
 class ClipboardPanel(context: Context) : LinearLayout(context) {
 
-    var onPaste: ((String) -> Unit)? = null
-    var onRemove: ((String) -> Unit)? = null
+    var onPaste: ((Clip) -> Unit)? = null
+    var onRemove: ((Clip) -> Unit)? = null
     var onClear: (() -> Unit)? = null
 
     private val textColor = context.getColor(R.color.key_text)
@@ -108,7 +111,7 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
-    fun show(items: List<String>) {
+    fun show(items: List<Clip>) {
         removeCallbacks(disarm)
         armed = null
         grid.removeAllViews()
@@ -139,17 +142,34 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
     /**
      * An Ordo card: key background, 1 px line and radius 12, no shadow. A tap pastes;
      * a long press marks it with the accent and shows “Remove”, and one more tap removes it.
+     * A copied image shows as a thumbnail that fills the card.
      */
-    private inner class Tile(private val clip: String) : TextView(context) {
-        private val preview = clip.trim().replace(Regex("\\s+"), " ")
-        private var isArmed = false
-
-        init {
+    private inner class Tile(private val clip: Clip) : FrameLayout(context) {
+        private val label = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             maxLines = 3
             ellipsize = TextUtils.TruncateAt.END
             val pad = context.dp(10f).toInt()
             setPadding(pad, pad, pad, pad)
+        }
+        private val picture = (clip as? Clip.Image)?.let { image ->
+            ImageView(context).apply {
+                setImageBitmap(image.thumb)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                contentDescription = context.getString(R.string.clipboard_image)
+            }
+        }
+        private val preview = (clip as? Clip.Text)?.text?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
+        private var isArmed = false
+
+        init {
+            picture?.let { addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
+            addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            // The picture follows the card's rounded corners.
+            clipToOutline = true
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, corner)
+            }
             setArmed(false)
             setOnClickListener {
                 if (isArmed) {
@@ -176,10 +196,11 @@ class ClipboardPanel(context: Context) : LinearLayout(context) {
         fun setArmed(value: Boolean) {
             isArmed = value
             background = tileBackground(value)
-            text = if (value) context.getString(R.string.clipboard_remove) else preview
-            typeface = if (value) medium else regular
-            setTextColor(if (value) accentText else textColor)
-            gravity = if (value) Gravity.CENTER else Gravity.TOP or Gravity.START
+            picture?.visibility = if (value) View.INVISIBLE else View.VISIBLE
+            label.text = if (value) context.getString(R.string.clipboard_remove) else preview
+            label.typeface = if (value) medium else regular
+            label.setTextColor(if (value) accentText else textColor)
+            label.gravity = if (value) Gravity.CENTER else Gravity.TOP or Gravity.START
         }
     }
 

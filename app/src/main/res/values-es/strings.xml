@@ -30,6 +30,11 @@
     <string name="setting_double_space_sub">Dos espacios seguidos escriben «. »</string>
 
     <string name="group_keyboard">Teclado</string>
+    <string name="setting_glyph_font">Tipografía de las teclas</string>
+    <string name="setting_glyph_font_sub">Las letras y etiquetas de las teclas. «+» añade un archivo .ttf u .otf.</string>
+    <string name="glyph_font_default">Por defecto</string>
+    <string name="glyph_font_mine">Mi fuente</string>
+    <string name="glyph_font_invalid">Ese archivo no es una fuente que Tactus pueda usar.</string>
     <string name="setting_key_height">Altura de las teclas</string>
     <string name="key_height_low">Baja</string>
     <string name="key_height_normal">Normal</string>
@@ -80,6 +85,8 @@
     <string name="clipboard_empty">Lo que copies aparecerá aquí.</string>
     <string name="clipboard_clear">Vaciar</string>
     <string name="clipboard_close">Cerrar el portapapeles</string>
+    <string name="clipboard_image">Imagen</string>
+    <string name="clipboard_image_refused">Este campo no acepta imágenes.</string>
     <string name="clipboard_remove">Quitar</string>
     <string name="clipboard_remove_hint">Mantén pulsado para quitar</string>
     <string name="suggestion_verbatim">«%1$s»</string>

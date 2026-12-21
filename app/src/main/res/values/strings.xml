@@ -32,6 +32,11 @@
     <string name="setting_double_space_sub">Two spaces in a row type “. ”</string>
 
     <string name="group_keyboard">Keyboard</string>
+    <string name="setting_glyph_font">Key typeface</string>
+    <string name="setting_glyph_font_sub">The letters and labels on the keys. “+” adds a .ttf or .otf file.</string>
+    <string name="glyph_font_default">Default</string>
+    <string name="glyph_font_mine">My font</string>
+    <string name="glyph_font_invalid">That file is not a font Tactus can use.</string>
     <string name="setting_key_height">Key height</string>
     <string name="key_height_low">Low</string>
     <string name="key_height_normal">Normal</string>
@@ -81,6 +86,8 @@
     <string name="clipboard_empty">What you copy will show up here.</string>
     <string name="clipboard_clear">Clear</string>
     <string name="clipboard_close">Close clipboard</string>
+    <string name="clipboard_image">Image</string>
+    <string name="clipboard_image_refused">This field does not accept images.</string>
     <string name="clipboard_remove">Remove</string>
     <string name="clipboard_remove_hint">Long press to remove</string>
     <string name="suggestion_verbatim">“%1$s”</string>

@@ -120,8 +120,11 @@ class KeyboardView(context: Context) : View(context) {
     private val popupBorderColor = context.getColor(R.color.popup_border)
     private val hintColor = context.getColor(R.color.key_hint)
 
-    private val regular = context.resources.getFont(R.font.inter_regular)
-    private val medium = context.resources.getFont(R.font.inter_medium)
+    private val interRegular = context.resources.getFont(R.font.inter_regular)
+    private val interMedium = context.resources.getFont(R.font.inter_medium)
+    // The typeface of the keys: Inter, or the one the user picked (one weight for both).
+    private var regular = interRegular
+    private var medium = interMedium
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -166,6 +169,12 @@ class KeyboardView(context: Context) : View(context) {
     // Holding the space bar enters cursor mode, even if the finger has not moved yet; a
     // quick swipe without holding switches the language instead.
     fun applySettings(settings: Settings) {
+        val glyphs = GlyphFonts.resolve(context, settings)
+        if ((glyphs ?: interRegular) !== regular) {
+            regular = glyphs ?: interRegular
+            medium = glyphs ?: interMedium
+            invalidate()
+        }
         val height = context.dp(settings.keyHeight.dp)
         longPressMs = settings.longPress.ms
         vibration = settings.vibration

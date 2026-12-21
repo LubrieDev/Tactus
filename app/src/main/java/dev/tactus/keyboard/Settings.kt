@@ -57,6 +57,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(SOUND, false)
         set(value) = prefs.edit().putBoolean(SOUND, value).apply()
 
+    /** The typeface of the keys. */
+    var glyphFont: GlyphFont
+        get() = GlyphFont.of(prefs.getString(GLYPH_FONT, null))
+        set(value) = prefs.edit().putString(GLYPH_FONT, value.id).apply()
+
+    /** The name of the font the user added, for the selector. */
+    var customFontName: String?
+        get() = prefs.getString(CUSTOM_FONT_NAME, null)
+        set(value) = prefs.edit().putString(CUSTOM_FONT_NAME, value).apply()
+
     var checkUpdates: Boolean
         get() = prefs.getBoolean(CHECK_UPDATES, true)
         set(value) = prefs.edit().putBoolean(CHECK_UPDATES, value).apply()
@@ -79,6 +89,8 @@ class Settings(context: Context) {
         const val SIGNATURE_KEY = "signature_key"
         const val VIBRATION = "vibration"
         const val SOUND = "sound"
+        const val GLYPH_FONT = "glyph_font"
+        const val CUSTOM_FONT_NAME = "custom_font_name"
         const val CHECK_UPDATES = "check_updates"
     }
 }
