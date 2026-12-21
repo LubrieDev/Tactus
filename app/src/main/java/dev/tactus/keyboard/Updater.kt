@@ -24,9 +24,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Checks GitHub Releases for a newer version of Tactus and, when the user asks,
  * downloads and installs it.
  *
- * The check is one request to the repository's latest release, at most once a
- * day: the rest comes from the saved answer. If anything fails (no release yet, no network,
- * unexpected JSON, a tag that is not a version), there is no update and nothing is shown.
+ * The check is one request to the repository's latest release, each time the app is
+ * opened, like ADB Scan. Nothing is saved between checks. If anything fails (no release yet,
+ * no network, unexpected JSON, a tag that is not a version), there is no update and nothing is shown.
  *
  * Nothing is downloaded until “Update now” is tapped. Then the APK is fetched from this
  * repository's releases and only installed if its size and SHA-256 are the ones GitHub
@@ -54,12 +54,11 @@ object Updater {
     class Failure(message: String) : IOException(message)
 
     private const val TAG = "TactusUpdate"
-    private const val CHECK_EVERY_MS = 24 * 60 * 60 * 1000L
     private const val TIMEOUT_MS = 5_000
     private const val MAX_BODY_BYTES = 1024 * 1024
     private const val MAX_APK_BYTES = 200L * 1024 * 1024
-    private const val PREF_CHECKED_AT = "update_checked_at"
-    private const val PREF_RELEASE = "update_release"
+    /** Where 0.3.0 and earlier saved the last answer for a day: no longer used. */
+    private val OLD_PREFS = arrayOf("update_checked_at", "update_release")
 
     /** File with three lines (API, page and downloads) that only a debug build reads. */
     private const val SOURCE_OVERRIDE = "update_source.txt"
@@ -90,26 +89,18 @@ object Updater {
     /** Blocks for up to [TIMEOUT_MS]: call it off the UI thread. */
     fun check(context: Context): Update? {
         val prefs = context.prefs()
+        if (OLD_PREFS.any(prefs::contains)) prefs.edit().apply { OLD_PREFS.forEach(::remove) }.apply()
         val source = source(context)
-        val now = System.currentTimeMillis()
-        val age = now - prefs.getLong(PREF_CHECKED_AT, 0L)
-        var json = prefs.getString(PREF_RELEASE, null)
-        // With a test source it always asks.
-        if (json == null || age !in 0 until CHECK_EVERY_MS || source != GITHUB) {
-            try {
-                json = fetchLatest(source)
-                prefs.edit().putString(PREF_RELEASE, json).putLong(PREF_CHECKED_AT, now).apply()
-            } catch (e: IOException) {
-                Log.d(TAG, "update check skipped: $e")
-            }
+        val json = try {
+            fetchLatest(source)
+        } catch (e: IOException) {
+            Log.d(TAG, "update check skipped: $e")
+            return null
         }
-        return json?.let { parse(it, installedVersion(context), source) }
+        return parse(json, installedVersion(context), source)
     }
 
-    /**
-     * GitHub's answer. With no release yet (404) or another status, “no release” is
-     * saved, so as not to ask again until tomorrow; with no network nothing is saved.
-     */
+    /** GitHub's answer. With no release yet (404) or another status, `{}`: no update. */
     private fun fetchLatest(source: Source): String {
         val conn = URL(source.api).openConnection() as HttpURLConnection
         try {

@@ -92,7 +92,7 @@
     <!-- Updates -->
     <string name="group_updates">Actualizaciones</string>
     <string name="setting_updates">Buscar actualizaciones</string>
-    <string name="setting_updates_sub">Una vez al día al abrir la app, en GitHub. No se descarga nada hasta que pulses «Actualizar ahora». El teclado nunca usa la red.</string>
+    <string name="setting_updates_sub">Cada vez que abres la app, en GitHub. No se descarga nada hasta que pulses «Actualizar ahora». El teclado nunca usa la red.</string>
     <string name="update_available">Tactus %1$s disponible</string>
     <string name="update_available_sub">Hay una versión nueva en GitHub.</string>
     <string name="update_now">Actualizar ahora</string>

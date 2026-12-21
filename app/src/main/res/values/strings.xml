@@ -95,7 +95,7 @@
     <!-- Updates -->
     <string name="group_updates">Updates</string>
     <string name="setting_updates">Check for updates</string>
-    <string name="setting_updates_sub">Once a day when you open the app, on GitHub. Nothing is downloaded until you tap “Update now”. The keyboard never uses the network.</string>
+    <string name="setting_updates_sub">Each time you open the app, on GitHub. Nothing is downloaded until you tap “Update now”. The keyboard never uses the network.</string>
     <string name="update_available">Tactus %1$s is available</string>
     <string name="update_available_sub">A new version was published on GitHub.</string>
     <string name="update_now">Update now</string>

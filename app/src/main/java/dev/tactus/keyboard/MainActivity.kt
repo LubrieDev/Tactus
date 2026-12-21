@@ -181,14 +181,26 @@ class MainActivity : Activity() {
             },
         )
         if (savedInstanceState == null) thread { Updater.cleanDownloads(this) }
+    }
+
+    /** Each time the app comes to the front, also when it was left in the background. */
+    override fun onStart() {
+        super.onStart()
         if (settings.checkUpdates) checkForUpdate()
     }
 
+    private var checking = false
+
     /** Asks GitHub in the background; if there is a newer version, announces it at the top. */
     private fun checkForUpdate() {
+        if (checking) return
+        checking = true
         thread(name = "tactus-update-check") {
-            val update = Updater.check(this) ?: return@thread
-            runOnUiThread { if (!isDestroyed && settings.checkUpdates) showUpdate(update) }
+            val update = Updater.check(this)
+            runOnUiThread {
+                checking = false
+                if (update != null && !isDestroyed && settings.checkUpdates) showUpdate(update)
+            }
         }
     }
 
