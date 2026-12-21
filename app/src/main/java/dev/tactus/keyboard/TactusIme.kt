@@ -45,6 +45,7 @@ class TactusIme : InputMethodService() {
     private var keyboardView: KeyboardView? = null
     private var suggestionStrip: SuggestionStrip? = null
     private var clipboardPanel: ClipboardPanel? = null
+    private lateinit var counter: TextCounter
     private var selectionEnd = 0
     /** Where the cursor was before Select all, to go back there on cancel. */
     private var cursorBeforeSelectAll: Int? = null
@@ -73,6 +74,7 @@ class TactusIme : InputMethodService() {
         engine = KeyboardEngine()
         touchModel = TouchModel()
         settings = Settings(this)
+        counter = TextCounter(this) { currentInputConnection }
         prefs().getString(PREF_TOUCH_MODEL, null)?.let(touchModel::importState)
         prefs().getString(PREF_USER_WORDS, null)?.let(engine::importUserWords)
         prefs().registerOnSharedPreferenceChangeListener(prefsListener)
@@ -86,6 +88,7 @@ class TactusIme : InputMethodService() {
         prefs().unregisterOnSharedPreferenceChangeListener(prefsListener)
         clipboard?.removePrimaryClipChangedListener(clipListener)
         saveLearning()
+        counter.close()
         touchModel.close()
         engine.close()
     }
@@ -97,9 +100,15 @@ class TactusIme : InputMethodService() {
     }
 
     override fun onCreateInputView(): View {
+        // The row of a previous view is gone.
+        counter.row = null
         val strip = SuggestionStrip(this).apply {
             onPick = ::onSuggestionPicked
             onTool = ::onTool
+            onCounterShown = { shown ->
+                if (shown) setClipboardOpen(false)
+                this@TactusIme.counter.row = if (shown) this.counter else null
+            }
         }
         val keyboard = KeyboardView(this).apply {
             onKey = ::onKey
@@ -176,6 +185,9 @@ class TactusIme : InputMethodService() {
         selectionEnd = info.initialSelEnd
         cursorBeforeSelectAll = null
         setClipboardOpen(false)
+        // Each field starts on the tools.
+        suggestionStrip?.counterOpen = false
+        suggestionStrip?.counterAvailable = settings.textCounter && !isPassword(info)
         clearedText = null
         paintNavigationBar()
         keyboardView?.enterAction = enterAction(info)
@@ -194,6 +206,7 @@ class TactusIme : InputMethodService() {
         engine.reset()
         touchModel.interrupt()
         saveLearning()
+        suggestionStrip?.counterOpen = false
         super.onFinishInputView(finishingInput)
     }
 
@@ -214,6 +227,12 @@ class TactusIme : InputMethodService() {
             touchModel.interrupt()
             refreshViews()
         }
+        counter.refresh()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        counter.trimMemory()
     }
 
     private fun onKey(key: KeyDef, alternatives: List<KeyAlternative>) {
@@ -504,6 +523,7 @@ class TactusIme : InputMethodService() {
         keyboardView?.shiftState = engine.shiftState()
         val suggestions = engine.suggestions(SUGGESTION_COUNT)
         suggestionStrip?.show(suggestions.words, suggestions.autocorrect)
+        counter.refresh()
     }
 
     private fun saveLearning() {
@@ -512,6 +532,18 @@ class TactusIme : InputMethodService() {
             .putString(PREF_TOUCH_MODEL, touchModel.exportState())
             .putString(PREF_USER_WORDS, engine.exportUserWords())
             .apply()
+    }
+
+    /** A password is never read to be counted. */
+    private fun isPassword(info: EditorInfo): Boolean {
+        val variation = info.inputType and InputType.TYPE_MASK_VARIATION
+        return when (info.inputType and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
+        }
     }
 
     private fun wantsPredictions(info: EditorInfo): Boolean {

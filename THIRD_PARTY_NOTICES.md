@@ -19,6 +19,15 @@ The changes made to the lists are described in
 [rust/tactus-core/data/NOTICE](rust/tactus-core/data/NOTICE). The Apache License
 2.0 text is in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).
 
+## Tokenizer vocabulary
+
+| Component | Declared license | Where it ships |
+| --- | --- | --- |
+| OpenAI `o200k_base` (from [tiktoken](https://github.com/openai/tiktoken)) | MIT | Repacked, with the same tokens and ranks, in `app/src/main/assets/o200k_base.bin` |
+
+Copyright (c) 2022 OpenAI, Shantanu Jain. The license text is in
+[licenses/tiktoken-MIT.txt](licenses/tiktoken-MIT.txt).
+
 ## Font
 
 | Component | Declared license | Where it ships |
@@ -28,12 +37,20 @@ The changes made to the lists are described in
 Copyright The Inter Project Authors. The license text is in
 [licenses/Inter-OFL.txt](licenses/Inter-OFL.txt).
 
+| Component | Declared license | Where it ships |
+| --- | --- | --- |
+| [Fluvent Serif](https://github.com/LubrieDev/Fluvent) (Regular) | SIL Open Font License 1.1 | `app/src/main/res/font/fluvent_serif.ttf` |
+
+Copyright 2026 The Fluvent Project Authors. The license text is in
+[licenses/Fluvent-OFL.txt](licenses/Fluvent-OFL.txt).
+
 ## Rust–Kotlin bridge
 
 | Component | Version | Declared license | Where it ships |
 | --- | --- | --- | --- |
 | UniFFI (`uniffi`, `uniffi_core`) | 0.33.0 | MPL-2.0 | Linked into `libtactus_core.so`; generates the Kotlin bindings at build time |
 | Transitive Rust crates of UniFFI | see `rust/Cargo.lock` | MIT and/or Apache-2.0 | Linked into `libtactus_core.so` where used |
+| `regex`, `memmap2`, `unicode-segmentation` and their dependencies | see `rust/Cargo.lock` | MIT and/or Apache-2.0 (`unicode` tables: Unicode-3.0) | Linked into `libtactus_core.so` |
 | Rust standard library | stable toolchain | MIT OR Apache-2.0 | Linked into `libtactus_core.so` |
 | JNA (`net.java.dev.jna:jna`) | 5.19.1 | Apache-2.0 OR LGPL-2.1-or-later | Java classes and `libjnidispatch.so` in the APK |
 | Kotlin standard library | 2.4.21 | Apache-2.0 | Java classes in the APK |

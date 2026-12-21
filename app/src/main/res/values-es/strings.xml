@@ -119,4 +119,21 @@
     <string name="update_err_storage">no hay espacio libre suficiente.</string>
     <string name="update_err_unknown">Android no dijo por qué.</string>
 
+    <string name="counter_open">Ver el contador de texto</string>
+    <string name="counter_close">Volver a las herramientas</string>
+    <string name="count_selected">%1$s · sel.</string>
+    <plurals name="count_tokens">
+        <item quantity="one">token</item>
+        <item quantity="other">tokens</item>
+    </plurals>
+    <plurals name="count_words">
+        <item quantity="one">palabra</item>
+        <item quantity="other">palabras</item>
+    </plurals>
+    <plurals name="count_characters">
+        <item quantity="one">carácter</item>
+        <item quantity="other">caracteres</item>
+    </plurals>
+    <string name="setting_counter">Contador de texto</string>
+    <string name="setting_counter_sub">Tokens (o200k_base), palabras y caracteres, tras la flecha de la barra</string>
 </resources>

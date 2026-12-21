@@ -39,8 +39,8 @@ android {
         applicationId = "dev.tactus.keyboard"
         minSdk = minSdkVersion
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         ndk { abiFilters += rustAbis }
     }
@@ -71,6 +71,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // The tokenizer's vocabulary is mapped straight from the APK: it must not be compressed.
+    androidResources { noCompress += "bin" }
 
     // The language is chosen in the app, so a bundle must carry every language.
     bundle { language { enableSplit = false } }

@@ -1,0 +1,16 @@
+[package]
+name = "tactus-tokens"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+# Counts tokens without loading the vocabulary into tables of its own: it reads it
+# from a packed file that is meant to be memory-mapped.
+[dependencies]
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode"] }
+
+[dev-dependencies]
+base64 = "0.22"
+sha2 = "0.10"
+tiktoken-rs = "0.12.1"

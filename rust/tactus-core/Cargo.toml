@@ -11,3 +11,6 @@ crate-type = ["cdylib", "lib"]
 
 [dependencies]
 uniffi = { workspace = true }
+tactus-tokens = { path = "../tactus-tokens" }
+unicode-segmentation = "1"
+memmap2 = "0.9"

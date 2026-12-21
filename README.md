@@ -32,6 +32,8 @@ app/                         Android app
     TactusIme.kt             The keyboard service (InputMethodService)
     KeyboardView.kt          Draws the keys and handles touches
     SuggestionStrip.kt       Suggestion strip and toolbar
+    CounterRow.kt            The text counter that takes the toolbar's place
+    TextCounter.kt           Reads the field and counts off the main thread
     Layouts.kt               Layouts: letters (QWERTY) and symbols
     MainActivity.kt          The app: enable the keyboard, try it and its settings
     Settings.kt              User settings (SharedPreferences "tactus")
@@ -47,8 +49,12 @@ rust/
     src/engine.rs            State machine: keys → actions
     src/dictionary.rs        Dictionary, suggestions and autocorrection
     src/touch.rs             Learns where the user presses each key
+    src/stats.rs             Text counter: tokens, words and characters
     data/es_words.txt        118,549 words with frequency (from AOSP, Apache 2.0; see data/NOTICE)
     uniffi.toml              Generated Kotlin package: dev.tactus.core
+  tactus-tokens/             o200k_base tokenizer over a memory-mapped vocabulary
+    examples/pack.rs         Writes app/src/main/assets/o200k_base.bin
+    tests/reference.rs       Compares the counts with tiktoken-rs
   uniffi-bindgen/            Tool that generates the Kotlin bindings
 ```
 
@@ -130,6 +136,13 @@ cd rust && cargo test
   the cursor (repeats when held), copy and cut (with text selected) and clear all text
   (Undo brings it back). Clipboard and Select all turn into an × that closes the panel or
   clears the selection
+- Text counter behind the arrow on the toolbar: tokens (OpenAI's `o200k_base`), words
+  (Unicode UAX #29) and characters (as the reader sees them) of the field, or of the
+  selection. It works offline, reads the text only while it is on screen, never reads
+  passwords and stores nothing. A `≥` means the app handed over only part of the text;
+  some apps do that without saying, and then the numbers are lower than the real ones.
+  Token counts are of the plain text: they do not include an API's message format, nor
+  match other models' tokenizers. It can be turned off in the app
 - Clipboard with the last 30 copied items, in a two-column grid, in memory only; it does
   not keep what the app marks as private (passwords, codes). A long press marks a card with
   “Remove” and one more tap removes it; if it is what is on the system clipboard right now,

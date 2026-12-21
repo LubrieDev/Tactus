@@ -33,6 +33,10 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(DOUBLE_SPACE_PERIOD, true)
         set(value) = prefs.edit().putBoolean(DOUBLE_SPACE_PERIOD, value).apply()
 
+    var textCounter: Boolean
+        get() = prefs.getBoolean(TEXT_COUNTER, true)
+        set(value) = prefs.edit().putBoolean(TEXT_COUNTER, value).apply()
+
     var keyHeight: KeyHeight
         get() = KeyHeight.entries.firstOrNull { it.name == prefs.getString(KEY_HEIGHT, null) } ?: KeyHeight.NORMAL
         set(value) = prefs.edit().putString(KEY_HEIGHT, value.name).apply()
@@ -69,6 +73,7 @@ class Settings(context: Context) {
         const val AUTOCORRECT = "autocorrect"
         const val AUTO_CAPS = "auto_caps"
         const val DOUBLE_SPACE_PERIOD = "double_space_period"
+        const val TEXT_COUNTER = "text_counter"
         const val KEY_HEIGHT = "key_height"
         const val LONG_PRESS = "long_press"
         const val SIGNATURE_KEY = "signature_key"

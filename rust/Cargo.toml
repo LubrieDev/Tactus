@@ -1,5 +1,5 @@
 [workspace]
-members = ["tactus-core", "uniffi-bindgen"]
+members = ["tactus-core", "tactus-tokens", "uniffi-bindgen"]
 resolver = "2"
 
 [workspace.dependencies]

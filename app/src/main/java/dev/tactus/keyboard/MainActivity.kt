@@ -91,6 +91,9 @@ class MainActivity : Activity() {
                 switchRow(R.string.setting_double_space, R.string.setting_double_space_sub, settings.doubleSpacePeriod) {
                     settings.doubleSpacePeriod = it
                 }.view,
+                switchRow(R.string.setting_counter, R.string.setting_counter_sub, settings.textCounter) {
+                    settings.textCounter = it
+                }.view,
             ),
         )
         autocorrectRow.setEnabled(settings.suggestions)
