@@ -18,6 +18,8 @@
     <string name="test_hint">Escribe aquí para probar tus ajustes</string>
 
     <string name="group_writing">Escritura</string>
+    <string name="setting_typing_language">Idioma de escritura</string>
+    <string name="setting_typing_language_sub">Para las sugerencias y la autocorrección. Desliza sobre la barra espaciadora para cambiarlo</string>
     <string name="setting_suggestions">Sugerencias</string>
     <string name="setting_suggestions_sub">Palabras sobre el teclado mientras escribes</string>
     <string name="setting_autocorrect">Autocorrección</string>
@@ -81,6 +83,11 @@
     <string name="clipboard_remove">Quitar</string>
     <string name="clipboard_remove_hint">Mantén pulsado para quitar</string>
     <string name="suggestion_verbatim">«%1$s»</string>
+
+    <string name="group_language">Idioma</string>
+    <string name="setting_language">Idioma de la app</string>
+    <string name="setting_language_sub">Para la app y los textos del teclado. El idioma de escritura se elige arriba</string>
+    <string name="language_system">Sistema</string>
 
     <!-- Updates -->
     <string name="group_updates">Actualizaciones</string>

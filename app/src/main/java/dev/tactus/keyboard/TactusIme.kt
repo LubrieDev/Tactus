@@ -24,6 +24,7 @@ import dev.tactus.core.EditAction
 import dev.tactus.core.Key
 import dev.tactus.core.KeyAlternative
 import dev.tactus.core.KeyboardEngine
+import dev.tactus.core.Language
 import dev.tactus.core.ShiftState
 import dev.tactus.core.TouchModel
 
@@ -62,8 +63,13 @@ class TactusIme : InputMethodService() {
     // history. It is forgotten as soon as anything else is done.
     private var clearedText: String? = null
 
+    /** The app language the keys were built in, to rebuild them only when it changes. */
+    private var language: AppLanguage? = null
+
     override fun onCreate() {
         super.onCreate()
+        language = AppLanguage.current(this)
+        AppLanguage.applyTo(this)
         engine = KeyboardEngine()
         touchModel = TouchModel()
         settings = Settings(this)
@@ -84,6 +90,12 @@ class TactusIme : InputMethodService() {
         engine.close()
     }
 
+    // A system change (rotation, dark mode) resets the resources to the system language.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        AppLanguage.applyTo(this)
+        super.onConfigurationChanged(newConfig)
+    }
+
     override fun onCreateInputView(): View {
         val strip = SuggestionStrip(this).apply {
             onPick = ::onSuggestionPicked
@@ -92,6 +104,7 @@ class TactusIme : InputMethodService() {
         val keyboard = KeyboardView(this).apply {
             onKey = ::onKey
             onCursorMove = ::moveCursor
+            onLanguageSwipe = ::switchLanguage
             touchModel = this@TactusIme.touchModel
         }
         val panel = ClipboardPanel(this).apply {
@@ -129,18 +142,33 @@ class TactusIme : InputMethodService() {
                 view.setPadding(0, 0, 0, bottom)
                 insets
             }
+            // A view set again with setInputView is not sent the insets by itself, and
+            // without them it slides under the navigation bar.
+            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(view: View) = view.requestApplyInsets()
+                override fun onViewDetachedFromWindow(view: View) = Unit
+            })
         }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // The language changed in the app since the keys were built.
+        val current = AppLanguage.current(this)
+        if (current != language) {
+            language = current
+            AppLanguage.applyTo(this)
+            setInputView(onCreateInputView())
+        }
         val predictions = wantsPredictions(info) && settings.suggestions
         engine.reset()
         touchModel.interrupt()
         engine.setShift(ShiftState.OFF)
+        engine.setLanguage(settings.language)
         engine.setPredictionsEnabled(predictions)
         engine.setAutocorrectEnabled(settings.autocorrect)
         keyboardView?.applySettings(settings)
+        keyboardView?.language = settings.language
         lastSpaceAt = 0L
 
         suggestionStrip?.predictionsEnabled = predictions
@@ -155,7 +183,7 @@ class TactusIme : InputMethodService() {
             InputType.TYPE_CLASS_NUMBER,
             InputType.TYPE_CLASS_PHONE,
             InputType.TYPE_CLASS_DATETIME -> Layouts.symbols
-            else -> Layouts.letters
+            else -> Layouts.letters(settings.language)
         }
         updateAutoCaps()
         refreshViews()
@@ -217,7 +245,7 @@ class TactusIme : InputMethodService() {
             }
             KeyCode.ToSymbols -> keyboardView?.layout = Layouts.symbols
             KeyCode.ToMoreSymbols -> keyboardView?.layout = Layouts.moreSymbols
-            KeyCode.ToLetters -> keyboardView?.layout = Layouts.letters
+            KeyCode.ToLetters -> keyboardView?.layout = Layouts.letters(settings.language)
         }
         // The keyboard can stay open for hours without hiding, and if the system kills the
         // process what was learned is lost: it is also saved every so many keys.
@@ -456,6 +484,20 @@ class TactusIme : InputMethodService() {
         val ic = currentInputConnection ?: return
         val capsNeeded = ic.getCursorCapsMode(currentInputEditorInfo.inputType) != 0
         if (capsNeeded && engine.shiftState() == ShiftState.OFF) engine.setShift(ShiftState.ONCE)
+    }
+
+    /** Español ⇄ English, from a swipe over the space bar. It is kept as the setting. */
+    private fun switchLanguage() {
+        // The word being typed stays as it is.
+        currentInputConnection?.finishComposingText()
+        val language = if (settings.language == Language.ENGLISH) Language.SPANISH else Language.ENGLISH
+        settings.language = language
+        engine.setLanguage(language)
+        keyboardView?.let {
+            it.language = language
+            if (Layouts.isLetters(it.layout)) it.layout = Layouts.letters(language)
+        }
+        refreshViews()
     }
 
     private fun refreshViews() {

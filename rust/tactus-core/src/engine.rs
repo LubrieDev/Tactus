@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::dictionary::{self, Tap};
+use crate::dictionary::{self, Language, Tap};
 use crate::touch::KeyAlternative;
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
@@ -64,6 +64,7 @@ struct State {
     word: String,
     taps: Vec<Tap>,
     shift: ShiftState,
+    language: Language,
     predictions: bool,
     /// User setting: without it there are suggestions, but what was typed is never replaced.
     autocorrect: bool,
@@ -81,6 +82,7 @@ impl Default for State {
             word: String::new(),
             taps: Vec::new(),
             shift: ShiftState::Off,
+            language: Language::Spanish,
             predictions: true,
             autocorrect: true,
             keep_literal: false,
@@ -178,7 +180,7 @@ impl State {
         if self.user_words.contains(&self.word.to_lowercase()) {
             return None;
         }
-        dictionary::correction(&self.word, &self.taps).filter(|c| *c != self.word)
+        dictionary::correction(self.language, &self.word, &self.taps).filter(|c| *c != self.word)
     }
 
     fn apply_shift(&mut self, value: String) -> String {
@@ -219,7 +221,7 @@ pub struct KeyboardEngine {
 impl KeyboardEngine {
     #[uniffi::constructor]
     pub fn new() -> Arc<Self> {
-        dictionary::warm_up();
+        dictionary::warm_up(Language::Spanish);
         Arc::new(Self::default())
     }
 
@@ -250,7 +252,7 @@ impl KeyboardEngine {
             words.push(c.clone());
             words.push(state.word.clone());
         }
-        for w in dictionary::suggest(&state.word, limit + 2) {
+        for w in dictionary::suggest(state.language, &state.word, limit + 2) {
             if words.len() >= limit {
                 break;
             }
@@ -299,6 +301,17 @@ impl KeyboardEngine {
         state.predictions = enabled;
         if !enabled {
             state.take_word();
+        }
+    }
+
+    /// The dictionary to suggest and correct with. Loading one the first time takes a moment.
+    pub fn set_language(&self, language: Language) {
+        dictionary::warm_up(language);
+        let mut state = self.state();
+        if state.language != language {
+            state.language = language;
+            state.take_word();
+            state.last_correction = None;
         }
     }
 
@@ -443,14 +456,41 @@ mod tests {
     #[test]
     fn neighbouring_key_is_corrected_with_touch_data() {
         let e = KeyboardEngine::new();
-        type_word(&e, "peque");
-        let near_ñ = vec![
-            KeyAlternative { text: "l".into(), cost: 0.0 },
-            KeyAlternative { text: "ñ".into(), cost: 1.5 },
+        type_word(&e, "graci");
+        e.press(text("a"));
+        // The tap landed on the d, near the s.
+        let near_s = vec![
+            KeyAlternative { text: "d".into(), cost: 0.0 },
+            KeyAlternative { text: "s".into(), cost: 1.5 },
         ];
-        e.press(Key::Text { value: "l".into(), alternatives: near_ñ });
-        e.press(text("o"));
-        assert_eq!(e.press(Key::Space), commit("pequeño "));
+        e.press(Key::Text { value: "d".into(), alternatives: near_s });
+        assert_eq!(e.press(Key::Space), commit("gracias "));
+    }
+
+    #[test]
+    fn the_n_also_types_the_ñ() {
+        let e = KeyboardEngine::new();
+        type_word(&e, "manana");
+        assert_eq!(e.suggestions(3).words[0], "mañana");
+        assert_eq!(e.press(Key::Space), commit("mañana "));
+    }
+
+    #[test]
+    fn english_dictionary() {
+        let e = KeyboardEngine::new();
+        e.set_language(Language::English);
+        type_word(&e, "dont");
+        assert_eq!(e.press(Key::Space), commit("don't "));
+        type_word(&e, "i");
+        assert_eq!(e.press(Key::Space), commit("I "));
+        type_word(&e, "tambien");
+        assert_eq!(e.press(Key::Space), commit("tambien "));
+        type_word(&e, "beacuse");
+        assert_eq!(e.press(Key::Space), commit("because "));
+
+        e.set_language(Language::Spanish);
+        type_word(&e, "tambien");
+        assert_eq!(e.press(Key::Space), commit("también "));
     }
 
     #[test]

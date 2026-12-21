@@ -1,8 +1,9 @@
 use std::cmp::Ordering;
 use std::sync::LazyLock;
 
-/// Words sorted by frequency, "word<TAB>frequency (0-255)". Source in data/NOTICE.
-const WORDS_TSV: &str = include_str!("../data/es_words.txt");
+// Words sorted by frequency, "word<TAB>frequency (0-255)". Source in data/NOTICE.
+const SPANISH_TSV: &str = include_str!("../data/es_words.txt");
+const ENGLISH_TSV: &str = include_str!("../data/en_words.txt");
 const MAX_FREQ: f32 = 225.0;
 
 // Costs in units of approximate log-probability; tuned with real taps.
@@ -28,6 +29,14 @@ const ACCENT_GAP: u8 = 30;
 /// Up to this length, an all-caps word is taken as an acronym ("VS", "USB").
 const ACRONYM_MAX_LEN: usize = 3;
 
+/// The language of the dictionary: what is suggested and corrected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, uniffi::Enum)]
+pub enum Language {
+    #[default]
+    Spanish,
+    English,
+}
+
 /// A tap: the letter that was typed and what it would cost if another nearby key was
 /// meant (0 = the most likely). Without alternatives only the typed one counts.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -42,6 +51,16 @@ impl Tap {
     }
 
     fn cost(&self, letter: char) -> f32 {
+        let direct = self.direct_cost(letter);
+        if letter == 'ñ' && self.typed != 'ñ' {
+            // The ñ is also typed as n, at no extra cost, like accents.
+            direct.min(self.direct_cost('n'))
+        } else {
+            direct
+        }
+    }
+
+    fn direct_cost(&self, letter: char) -> f32 {
         if let Some(&(_, cost)) = self.alternatives.iter().find(|(c, _)| *c == letter) {
             cost
         } else if letter == self.typed {
@@ -52,7 +71,7 @@ impl Tap {
     }
 
     fn may_start_with(&self, letter: char) -> bool {
-        letter == self.typed || self.alternatives.iter().any(|&(c, cost)| c == letter && cost < FAR_KEY)
+        self.cost(letter) < FAR_KEY
     }
 }
 
@@ -64,33 +83,49 @@ struct Dictionary {
     sorted: Vec<u32>,
 }
 
-static DICTIONARY: LazyLock<Dictionary> = LazyLock::new(|| {
-    let words: Vec<(&str, u8)> = WORDS_TSV
-        .lines()
-        .filter_map(|line| {
-            let (word, freq) = line.split_once('\t')?;
-            Some((word, freq.parse().ok()?))
-        })
-        .collect();
-    let mut by_initial: Vec<(char, Vec<u32>)> = Vec::new();
-    for (i, (word, _)) in words.iter().enumerate() {
-        let Some(initial) = word.chars().next().map(fold_char) else { continue };
-        match by_initial.iter_mut().find(|(c, _)| *c == initial) {
-            Some((_, list)) => list.push(i as u32),
-            None => by_initial.push((initial, vec![i as u32])),
-        }
-    }
-    let mut sorted: Vec<u32> = (0..words.len() as u32).collect();
-    sorted.sort_by(|&a, &b| cmp_lower(words[a as usize].0, words[b as usize].0));
-    Dictionary { words, by_initial, sorted }
-});
+/// In English there is no ñ key, and in Spanish it is often skipped: an n also counts
+/// as ñ, like accents. A ñ typed on purpose only matches a ñ.
+fn as_typed(letter: char, typed: char) -> char {
+    if letter == 'ñ' && typed != 'ñ' { 'n' } else { letter }
+}
 
-/// Loads the dictionary ahead of time so the first key does not wait.
-pub fn warm_up() {
-    LazyLock::force(&DICTIONARY);
+static SPANISH: LazyLock<Dictionary> = LazyLock::new(|| Dictionary::parse(SPANISH_TSV));
+static ENGLISH: LazyLock<Dictionary> = LazyLock::new(|| Dictionary::parse(ENGLISH_TSV));
+
+fn dictionary(language: Language) -> &'static Dictionary {
+    match language {
+        Language::Spanish => &SPANISH,
+        Language::English => &ENGLISH,
+    }
+}
+
+/// Loads a dictionary ahead of time so the first key does not wait.
+pub fn warm_up(language: Language) {
+    let _ = dictionary(language);
 }
 
 impl Dictionary {
+    fn parse(tsv: &'static str) -> Self {
+        let words: Vec<(&str, u8)> = tsv
+            .lines()
+            .filter_map(|line| {
+                let (word, freq) = line.split_once('\t')?;
+                Some((word, freq.parse().ok()?))
+            })
+            .collect();
+        let mut by_initial: Vec<(char, Vec<u32>)> = Vec::new();
+        for (i, (word, _)) in words.iter().enumerate() {
+            let Some(initial) = letters(word).next() else { continue };
+            match by_initial.iter_mut().find(|(c, _)| *c == initial) {
+                Some((_, list)) => list.push(i as u32),
+                None => by_initial.push((initial, vec![i as u32])),
+            }
+        }
+        let mut sorted: Vec<u32> = (0..words.len() as u32).collect();
+        sorted.sort_by(|&a, &b| cmp_lower(words[a as usize].0, words[b as usize].0));
+        Dictionary { words, by_initial, sorted }
+    }
+
     fn starting_with(&self, initial: char) -> &[u32] {
         self.by_initial.iter().find(|(c, _)| *c == initial).map_or(&[], |(_, l)| l)
     }
@@ -109,12 +144,21 @@ impl Dictionary {
 }
 
 /// Ignores accents and case when comparing; if `prefix` starts with a capital, so do the suggestions.
-pub fn suggest(prefix: &str, limit: usize) -> Vec<String> {
+pub fn suggest(language: Language, prefix: &str, limit: usize) -> Vec<String> {
     let folded: Vec<char> = prefix.chars().map(fold_char).collect();
     let Some(&initial) = folded.first() else { return vec![] };
     let lower = prefix.to_lowercase();
-    let dict = &*DICTIONARY;
-    dict.starting_with(initial)
+    let dict = dictionary(language);
+    let mut initials = vec![initial];
+    if initial == 'n' {
+        initials.push('ñ');
+    }
+    let mut found: Vec<u32> = initials.iter().flat_map(|&c| dict.starting_with(c)).copied().collect();
+    if initials.len() > 1 {
+        // Keep frequency order across both lists.
+        found.sort_unstable();
+    }
+    found
         .iter()
         .map(|&i| dict.words[i as usize].0)
         // The identical word adds nothing, but "como" must still suggest "cómo".
@@ -126,13 +170,16 @@ pub fn suggest(prefix: &str, limit: usize) -> Vec<String> {
 
 /// The word to write instead of `typed` when it is finished, if it needs correcting.
 /// `taps` holds one tap per letter of `typed`.
-pub fn correction(typed: &str, taps: &[Tap]) -> Option<String> {
+pub fn correction(language: Language, typed: &str, taps: &[Tap]) -> Option<String> {
     let len = typed.chars().count();
     let all_caps = typed.chars().all(char::is_uppercase);
+    let dict = dictionary(language);
     if len < 2 || (all_caps && len <= ACRONYM_MAX_LEN) {
-        return None;
+        // A single letter only gets the capital it always has: "i" → "I".
+        let known = if len == 1 { dict.exact(typed) } else { vec![] };
+        let has_lowercase_form = known.iter().any(|(w, _)| w.chars().next().is_some_and(char::is_lowercase));
+        return known.first().filter(|_| !has_lowercase_form).map(|(w, _)| w.to_string()).filter(|w| w != typed);
     }
-    let dict = &*DICTIONARY;
     let known = dict.exact(typed);
     if !known.is_empty() {
         // Known word: only the capitals of proper nouns ("hamburgo") and the accents it
@@ -180,6 +227,8 @@ fn accent(c: char) -> Option<char> {
         'i' => 'í',
         'o' => 'ó',
         'u' => 'ú',
+        // "ano" → "año": the ñ is often typed as n.
+        'n' => 'ñ',
         _ => return None,
     })
 }
@@ -207,7 +256,7 @@ fn decode(dict: &Dictionary, taps: &[Tap], limit: usize, threshold: f32) -> Vec<
                 break;
             }
             letters.clear();
-            letters.extend(word.chars().map(fold_char));
+            letters.extend(self::letters(word));
             if letters.len().abs_diff(n) > max_length_change(n) {
                 continue;
             }
@@ -280,8 +329,13 @@ fn match_case(word: &str, typed: &str) -> String {
 }
 
 fn starts_with_folded(word: &str, prefix: &[char]) -> bool {
-    let mut chars = word.chars().map(fold_char);
-    prefix.iter().all(|p| chars.next() == Some(*p))
+    let mut chars = letters(word);
+    prefix.iter().all(|&p| chars.next().is_some_and(|c| as_typed(c, p) == p))
+}
+
+/// The letters that are typed for a word: folded, without apostrophes ("don't" is typed "dont").
+fn letters(word: &str) -> impl Iterator<Item = char> + '_ {
+    word.chars().filter(|&c| c != '\'').map(fold_char)
 }
 
 fn cmp_lower(a: &str, b: &str) -> Ordering {
@@ -327,83 +381,117 @@ mod tests {
 
     #[test]
     fn matches_ignoring_accents() {
-        assert_eq!(suggest("tambie", 1), vec!["también"]);
-        assert_eq!(suggest("despu", 1), vec!["después"]);
+        assert_eq!(suggest(Language::Spanish, "tambie", 1), vec!["también"]);
+        assert_eq!(suggest(Language::Spanish, "despu", 1), vec!["después"]);
     }
 
     #[test]
     fn exact_word_suggests_accented_variant() {
-        assert!(suggest("como", 3).contains(&"cómo".to_string()));
+        assert!(suggest(Language::Spanish, "como", 3).contains(&"cómo".to_string()));
     }
 
     #[test]
     fn keeps_capitalization() {
-        assert!(suggest("Gra", 3).contains(&"Gracias".to_string()));
-        assert_eq!(suggest("Mañ", 1), vec!["Mañana"]);
+        assert!(suggest(Language::Spanish, "Gra", 3).contains(&"Gracias".to_string()));
+        assert_eq!(suggest(Language::Spanish, "Mañ", 1), vec!["Mañana"]);
     }
 
     #[test]
     fn suggestions_follow_frequency() {
-        assert_eq!(suggest("d", 2), vec!["de", "del"]);
+        assert_eq!(suggest(Language::Spanish, "d", 2), vec!["de", "del"]);
     }
 
     #[test]
     fn known_words_are_never_changed() {
         for w in ["como", "esta", "está", "de", "casa", "Casa"] {
-            assert_eq!(correction(w, &exact(w)), None, "{w}");
+            assert_eq!(correction(Language::Spanish, w, &exact(w)), None, "{w}");
         }
     }
 
     #[test]
     fn restores_accents() {
-        assert_eq!(correction("tambien", &exact("tambien")).as_deref(), Some("también"));
-        assert_eq!(correction("Despues", &exact("Despues")).as_deref(), Some("Después"));
+        assert_eq!(correction(Language::Spanish, "tambien", &exact("tambien")).as_deref(), Some("también"));
+        assert_eq!(correction(Language::Spanish, "Despues", &exact("Despues")).as_deref(), Some("Después"));
+    }
+
+    #[test]
+    fn fixes_a_tap_near_the_ñ() {
+        // The l is next to the ñ and the tap landed near the border.
+        let taps = ambiguous("pequelo", 5, 'ñ', 1.5);
+        assert_eq!(correction(Language::Spanish, "pequelo", &taps).as_deref(), Some("pequeño"));
     }
 
     #[test]
     fn fixes_a_neighbouring_key() {
-        // The l is next to the ñ and the tap landed near the border.
-        let taps = ambiguous("pequelo", 5, 'ñ', 1.5);
-        assert_eq!(correction("pequelo", &taps).as_deref(), Some("pequeño"));
+        // The tap landed on the d, near the s.
+        let taps = ambiguous("graciad", 6, 's', 1.5);
+        assert_eq!(correction(Language::Spanish, "graciad", &taps).as_deref(), Some("gracias"));
+    }
+
+    #[test]
+    fn the_n_stands_for_the_ñ() {
+        assert_eq!(correction(Language::Spanish, "pequeno", &exact("pequeno")).as_deref(), Some("pequeño"));
+        assert_eq!(correction(Language::Spanish, "ano", &exact("ano")).as_deref(), Some("año"));
+        assert_eq!(correction(Language::Spanish, "Espanol", &exact("Espanol")).as_deref(), Some("Español"));
+        // Both are common words.
+        assert_eq!(correction(Language::Spanish, "pena", &exact("pena")), None);
+        assert!(suggest(Language::Spanish, "manan", 3).contains(&"mañana".to_string()));
+        // A ñ typed on purpose only matches a ñ.
+        assert_eq!(suggest(Language::Spanish, "Mañ", 1), vec!["Mañana"]);
+    }
+
+    #[test]
+    fn english() {
+        let en = |w: &str| correction(Language::English, w, &exact(w));
+        assert_eq!(en("dont").as_deref(), Some("don't"));
+        assert_eq!(en("im").as_deref(), Some("I'm"));
+        assert_eq!(en("i").as_deref(), Some("I"));
+        assert_eq!(en("teh").as_deref(), Some("the"));
+        assert_eq!(en("Recieve").as_deref(), Some("Receive"));
+        for w in ["the", "were", "its", "ill", "a", "o", "USB"] {
+            assert_eq!(en(w), None, "{w}");
+        }
+        assert!(suggest(Language::English, "becau", 3).contains(&"because".to_string()));
+        assert!(suggest(Language::English, "don", 5).contains(&"don't".to_string()));
     }
 
     #[test]
     fn fixes_extra_missing_and_swapped_letters() {
-        assert_eq!(correction("desyayuno", &exact("desyayuno")).as_deref(), Some("desayuno"));
-        assert_eq!(correction("tecaldo", &exact("tecaldo")).as_deref(), Some("teclado"));
+        assert_eq!(correction(Language::Spanish, "desyayuno", &exact("desyayuno")).as_deref(), Some("desayuno"));
+        assert_eq!(correction(Language::Spanish, "tecaldo", &exact("tecaldo")).as_deref(), Some("teclado"));
     }
 
     #[test]
     fn capitalizes_proper_nouns() {
-        assert_eq!(correction("madrid", &exact("madrid")).as_deref(), Some("Madrid"));
+        assert_eq!(correction(Language::Spanish, "madrid", &exact("madrid")).as_deref(), Some("Madrid"));
     }
 
     #[test]
     fn leaves_unrelated_unknown_words_alone() {
         for w in ["xkcd", "tactus", "jsjsjs"] {
-            assert_eq!(correction(w, &exact(w)), None, "{w}");
+            assert_eq!(correction(Language::Spanish, w, &exact(w)), None, "{w}");
         }
     }
 
     #[test]
     fn keeps_all_caps() {
-        assert_eq!(correction("TAMBIEN", &exact("TAMBIEN")).as_deref(), Some("TAMBIÉN"));
+        assert_eq!(correction(Language::Spanish, "TAMBIEN", &exact("TAMBIEN")).as_deref(), Some("TAMBIÉN"));
     }
 
     #[test]
     fn adds_accents_a_known_word_almost_always_has() {
-        assert_eq!(correction("tenia", &exact("tenia")).as_deref(), Some("tenía"));
-        assert_eq!(correction("Numero", &exact("Numero")).as_deref(), Some("Número"));
+        assert_eq!(correction(Language::Spanish, "tenia", &exact("tenia")).as_deref(), Some("tenía"));
+        assert_eq!(correction(Language::Spanish, "Numero", &exact("Numero")).as_deref(), Some("Número"));
         // Both forms are common, or the final accent changes the tense.
         for w in ["esta", "como", "si", "practica", "realizo", "instalo"] {
-            assert_eq!(correction(w, &exact(w)), None, "{w}");
+            assert_eq!(correction(Language::Spanish, w, &exact(w)), None, "{w}");
         }
     }
 
     #[test]
     fn leaves_acronyms_and_short_words_alone() {
         for w in ["VS", "USB", "S", "a", "Alt"] {
-            assert_eq!(correction(w, &exact(w)), None, "{w}");
+            assert_eq!(correction(Language::Spanish, w, &exact(w)), None, "{w}");
         }
     }
 }

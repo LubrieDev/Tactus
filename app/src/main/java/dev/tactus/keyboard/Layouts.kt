@@ -1,5 +1,7 @@
 package dev.tactus.keyboard
 
+import dev.tactus.core.Language
+
 sealed interface KeyCode {
     data class Text(val value: String) : KeyCode
     data object Shift : KeyCode
@@ -29,11 +31,12 @@ data class KeyDef(
 
 typealias KeyboardLayout = List<List<KeyDef>>
 
-/** Each row adds up to 10 width units so the keys line up. */
+/** Rows add up to 10 width units so the keys line up; a shorter one is centred. */
 object Layouts {
 
-    // The ñ is also on the n: it is in the centre, while the ñ key forces the thumb
-    // to stretch to the edge. It goes before the layouts, which use it when they are created.
+    // The ñ is also on the n, which is the only place it has in English; the engine also
+    // reads an n as ñ ("ano" → "año"). It goes before the layouts, which use it when they
+    // are created.
     private val MORE = mapOf(
         "a" to "áàäâ", "e" to "éèëê", "i" to "íïìî", "o" to "óöòô", "u" to "úüùû",
         "n" to "ñ", "c" to "ç",
@@ -42,9 +45,18 @@ object Layouts {
         "." to "…", "," to ";", "=" to "≠≈", "<" to "≤", ">" to "≥",
     )
 
-    val letters: KeyboardLayout = listOf(
+    val lettersSpanish: KeyboardLayout = letters("asdfghjklñ")
+
+    /** Without the ñ: the middle row has 9 keys, centred. */
+    val lettersEnglish: KeyboardLayout = letters("asdfghjkl")
+
+    fun letters(language: Language) = if (language == Language.ENGLISH) lettersEnglish else lettersSpanish
+
+    fun isLetters(layout: KeyboardLayout) = layout === lettersSpanish || layout === lettersEnglish
+
+    private fun letters(middleRow: String): KeyboardLayout = listOf(
         chars("qwertyuiop"),
-        chars("asdfghjklñ"),
+        chars(middleRow),
         listOf(KeyDef(KeyCode.Shift, "⇧", 1.5f)) + chars("zxcvbnm") +
             KeyDef(KeyCode.Backspace, "⌫", 1.5f),
         bottomRow(KeyDef(KeyCode.ToSymbols, "?123", 1.5f)),

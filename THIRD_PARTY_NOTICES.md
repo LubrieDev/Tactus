@@ -6,15 +6,16 @@ The project grant is GNU GPL version 3 only (`GPL-3.0-only`), as stated in
 [COPYRIGHT](COPYRIGHT) and [LICENSE](LICENSE). It does not replace the licenses
 or copyright notices of the upstream components below.
 
-## Spanish dictionary
+## Dictionaries
 
 | Component | Declared license | Where it ships |
 | --- | --- | --- |
 | AOSP LatinIME Spanish wordlist (`dictionaries/es_wordlist.combined.gz`) | Apache-2.0 | Filtered copy in `rust/tactus-core/data/es_words.txt`, embedded in `libtactus_core.so` |
+| AOSP LatinIME English (US) wordlist (`dictionaries/en_US_wordlist.combined.gz`) | Apache-2.0 | Filtered copy in `rust/tactus-core/data/en_words.txt`, embedded in `libtactus_core.so` |
 
 Copyright The Android Open Source Project. Source:
 <https://android.googlesource.com/platform/packages/inputmethods/LatinIME/>.
-The changes made to the list are described in
+The changes made to the lists are described in
 [rust/tactus-core/data/NOTICE](rust/tactus-core/data/NOTICE). The Apache License
 2.0 text is in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).
 

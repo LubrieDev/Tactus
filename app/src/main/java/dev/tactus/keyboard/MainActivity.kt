@@ -1,6 +1,7 @@
 package dev.tactus.keyboard
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import dev.tactus.core.Language
 import dev.tactus.core.coreVersion
 import kotlin.concurrent.thread
 
@@ -41,11 +43,16 @@ class MainActivity : Activity() {
     private lateinit var selectStep: Step
     private lateinit var changeKeyboard: View
     private lateinit var autocorrectRow: Row
+    private lateinit var typingLanguage: OrdoSegmented
     private lateinit var wordsSubtitle: TextView
     private lateinit var wordsButton: View
     private lateinit var updateCard: View
     private lateinit var updateTitle: TextView
     private lateinit var updateButton: Button
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +74,12 @@ class MainActivity : Activity() {
         }
         column.addView(
             box(
+                segmentedRow(
+                    R.string.setting_typing_language, R.string.setting_typing_language_sub,
+                    listOf(R.string.language_spanish, R.string.language_english),
+                    typingLanguageIndex(),
+                    created = { typingLanguage = it },
+                ) { settings.language = if (it == 1) Language.ENGLISH else Language.SPANISH },
                 switchRow(R.string.setting_suggestions, R.string.setting_suggestions_sub, settings.suggestions) {
                     settings.suggestions = it
                     autocorrectRow.setEnabled(it)
@@ -128,6 +141,17 @@ class MainActivity : Activity() {
                     prefs().edit().remove(TactusIme.PREF_TOUCH_MODEL).apply()
                     toast(R.string.reset_touch_done)
                 }.view,
+            ),
+        )
+
+        column.addView(groupTitle(R.string.group_language))
+        column.addView(
+            box(
+                segmentedRow(
+                    R.string.setting_language, R.string.setting_language_sub,
+                    listOf(R.string.language_system, R.string.language_english, R.string.language_spanish),
+                    AppLanguage.current(this).ordinal,
+                ) { AppLanguage.set(this, AppLanguage.entries[it]) },
             ),
         )
 
@@ -207,6 +231,8 @@ class MainActivity : Activity() {
         if (hasFocus) {
             updateStatus()
             updateWords()
+            // A swipe over the space bar may have changed it.
+            typingLanguage.select(typingLanguageIndex())
         }
     }
 
@@ -222,6 +248,8 @@ class MainActivity : Activity() {
         selectStep.setDone(selected)
         selectStep.setAvailable(enabled)
     }
+
+    private fun typingLanguageIndex() = if (settings.language == Language.ENGLISH) 1 else 0
 
     private fun updateWords() {
         val count = prefs().getString(TactusIme.PREF_USER_WORDS, null)
@@ -409,7 +437,10 @@ class MainActivity : Activity() {
         return Row(row, switch)
     }
 
-    private fun segmentedRow(title: Int, subtitle: Int?, options: List<Int>, value: Int, onSelect: (Int) -> Unit): View {
+    private fun segmentedRow(
+        title: Int, subtitle: Int?, options: List<Int>, value: Int,
+        created: (OrdoSegmented) -> Unit = {}, onSelect: (Int) -> Unit,
+    ): View {
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(14f), px(12f), px(14f), px(14f))
@@ -420,6 +451,7 @@ class MainActivity : Activity() {
             OrdoSegmented(this, options.map(::getString)).apply {
                 select(value)
                 this.onSelect = onSelect
+                created(this)
             },
             block(top = 10f),
         )

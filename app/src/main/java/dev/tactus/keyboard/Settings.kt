@@ -1,10 +1,21 @@
 package dev.tactus.keyboard
 
 import android.content.Context
+import dev.tactus.core.Language
+import java.util.Locale
 
 /** The settings the user picks in the app. The keyboard reads them again every time it opens. */
 class Settings(context: Context) {
     private val prefs = context.prefs()
+
+    /** The dictionary's language. At first, English if the phone is in English. */
+    var language: Language
+        get() = when (prefs.getString(LANGUAGE, null)) {
+            "en" -> Language.ENGLISH
+            "es" -> Language.SPANISH
+            else -> if (Locale.getDefault().language == "en") Language.ENGLISH else Language.SPANISH
+        }
+        set(value) = prefs.edit().putString(LANGUAGE, if (value == Language.ENGLISH) "en" else "es").apply()
 
     var suggestions: Boolean
         get() = prefs.getBoolean(SUGGESTIONS, true)
@@ -53,6 +64,7 @@ class Settings(context: Context) {
     enum class LongPress(val ms: Long) { FAST(200L), NORMAL(300L), SLOW(450L) }
 
     private companion object {
+        const val LANGUAGE = "language"
         const val SUGGESTIONS = "suggestions"
         const val AUTOCORRECT = "autocorrect"
         const val AUTO_CAPS = "auto_caps"

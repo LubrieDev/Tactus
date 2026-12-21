@@ -32,7 +32,7 @@ app/                         Android app
     TactusIme.kt             The keyboard service (InputMethodService)
     KeyboardView.kt          Draws the keys and handles touches
     SuggestionStrip.kt       Suggestion strip and toolbar
-    Layouts.kt               Layouts: letters (Spanish QWERTY) and symbols
+    Layouts.kt               Layouts: letters (QWERTY) and symbols
     MainActivity.kt          The app: enable the keyboard, try it and its settings
     Settings.kt              User settings (SharedPreferences "tactus")
     OrdoControls.kt          Ordo switch and segmented control
@@ -98,13 +98,16 @@ cd rust && cargo test
 
 ## What this first version includes
 
-- Spanish QWERTY layout with ñ, a numbers and symbols layer and a second layer
+- QWERTY layout, with ñ in Spanish and without it in English, a numbers and symbols layer and a second layer
   (`=\<`) with ~ | • √ π ÷ × £ € ¥ ° { } © ™ ✓ and others
 - Shift (one letter), Caps Lock (second tap) and automatic capital at the start of a sentence
+- Suggestions and autocorrection in Spanish or English, chosen in the app or with a quick
+  swipe over the space bar, which shows the current one
 - Composing word and suggestions that ignore accents ("como" → "cómo")
 - Autocorrection on space or punctuation, combining each word's frequency with where each
   tap landed: "pequelo" → "pequeño" because the l is next to the ñ. It also restores
-  accents ("tambien" → "también") and fixes extra or swapped letters. The correction is
+  accents ("tambien" → "también") and the ñ typed as n ("pequeno" → "pequeño", "ano" → "año"),
+  adds English apostrophes ("dont" → "don't", "im" → "I'm") and fixes extra or swapped letters. The correction is
   shown first in the strip (highlighted, with what was typed “in quotes” to its left);
   Backspace right after undoes it, and then that word is not corrected again
 - Backspace repeats when held; fast two-finger typing
@@ -120,8 +123,8 @@ cd rust && cargo test
 - Holding a key offers variants: ñ on the n, accents on the vowels, ç, ¿, ¡, €…
   The key's corner shows the first one, which is preselected; slide to change it
 - 46 dp rows, like Google's keyboard (42 or 52 from the settings)
-- Dragging a finger over the space bar (or holding it and dragging) moves the cursor one
-  character every 6 dp, without typing the space
+- Holding the space bar and dragging moves the cursor one character every 6 dp, without
+  typing the space
 - Two spaces in a row after a word type “. ”
 - Toolbar when no word is being typed: settings, clipboard, undo, redo, select all, move
   the cursor (repeats when held), copy and cut (with text selected) and clear all text
@@ -144,8 +147,9 @@ cd rust && cargo test
   Android asks for confirmation. That is why the app has the Internet permission, but only
   the app uses it: the keyboard never connects. A debug build only offers to open the
   release page
-- App in English and Spanish, following the system language (or the one chosen for Tactus
-  in Settings → Apps → Language, from Android 13). The keyboard and its dictionary are Spanish
+- App in English and Spanish, following the system language or the one chosen in the app
+  (from Android 13 it is the same as Settings → Apps → Language). The keyboard's labels
+  follow it; the typing language is chosen apart
 
 ## Publishing a release
 

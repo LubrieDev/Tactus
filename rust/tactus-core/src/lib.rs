@@ -2,6 +2,7 @@ mod dictionary;
 mod engine;
 mod touch;
 
+pub use dictionary::Language;
 pub use engine::{AppliedCorrection, EditAction, Key, KeyboardEngine, ShiftState, Suggestions};
 pub use touch::{KeyAlternative, KeyRect, TouchModel};
 

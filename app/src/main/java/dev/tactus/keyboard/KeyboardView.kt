@@ -14,6 +14,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import dev.tactus.core.KeyAlternative
 import dev.tactus.core.KeyRect
+import dev.tactus.core.Language
 import dev.tactus.core.ShiftState
 import dev.tactus.core.TouchModel
 
@@ -26,7 +27,18 @@ class KeyboardView(context: Context) : View(context) {
     /** Dragging over the space bar moves the cursor: steps of one character, signed. */
     var onCursorMove: ((Int) -> Unit)? = null
 
-    var layout: KeyboardLayout = Layouts.letters
+    /** A quick swipe over the space bar: switch the typing language. */
+    var onLanguageSwipe: (() -> Unit)? = null
+
+    /** The typing language, shown on the space bar. */
+    var language: Language = Language.SPANISH
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    var layout: KeyboardLayout = Layouts.lettersSpanish
         set(value) {
             if (field === value) return
             field = value
@@ -62,6 +74,7 @@ class KeyboardView(context: Context) : View(context) {
     private var pressedY = 0f
     private var popup: Popup? = null
     private var cursorDrag = false
+    private var languageSwipe = false
     private var dragAnchorX = 0f
 
     // Proportions measured on Google's keyboard: 46 dp rows, more vertical than horizontal
@@ -74,7 +87,8 @@ class KeyboardView(context: Context) : View(context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val gap = context.dp(5f)
     private val verticalGap = context.dp(8f)
-    private val dragStart = context.dp(12f)
+    // How far a quick swipe over the space bar must go to switch the language.
+    private val swipeStart = context.dp(24f)
     private val dragStep = context.dp(6f)
     // How far the finger must move to change key while resting (the AOSP
     // keyboard's value): avoids jumps from finger tremor right on the border.
@@ -133,7 +147,9 @@ class KeyboardView(context: Context) : View(context) {
 
     private val layerName
         get() = when {
-            layout === Layouts.letters -> "letters"
+            // The Spanish one keeps the name from before English, and with it what was learned.
+            layout === Layouts.lettersSpanish -> "letters"
+            layout === Layouts.lettersEnglish -> "letters_en"
             layout === Layouts.moreSymbols -> "more_symbols"
             else -> "symbols"
         }
@@ -147,7 +163,8 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
-    // Holding the space bar also enters cursor mode, even if the finger has not moved yet.
+    // Holding the space bar enters cursor mode, even if the finger has not moved yet; a
+    // quick swipe without holding switches the language instead.
     fun applySettings(settings: Settings) {
         val height = context.dp(settings.keyHeight.dp)
         longPressMs = settings.longPress.ms
@@ -270,12 +287,19 @@ class KeyboardView(context: Context) : View(context) {
             canvas.drawRoundRect(key.rect, corner, corner, keyPaint)
         }
 
+        if (code == KeyCode.Space) {
+            textPaint.typeface = regular
+            textPaint.textSize = labelTextSize
+            textPaint.color = dimTextColor
+            drawCentered(canvas, spaceLabel, key.rect)
+            return
+        }
+
         val icon = iconFor(code)
         if (icon != null) {
             val tint = when {
                 isEnter -> primaryTextColor
                 code == KeyCode.Shift && shiftState != ShiftState.OFF -> accentTextColor
-                code == KeyCode.Space -> dimTextColor
                 else -> textColor
             }
             drawIcon(canvas, icon, key.rect, tint)
@@ -304,7 +328,6 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun iconFor(code: KeyCode): Int? = when (code) {
         KeyCode.Backspace -> R.drawable.ic_key_backspace
-        KeyCode.Space -> R.drawable.ic_key_space
         KeyCode.Shift -> when (shiftState) {
             ShiftState.OFF -> R.drawable.ic_key_shift
             ShiftState.ONCE -> R.drawable.ic_key_shift_on
@@ -383,6 +406,9 @@ class KeyboardView(context: Context) : View(context) {
         return Popup(key.def.more, rects, frame)
     }
 
+    private val spaceLabel
+        get() = context.getString(if (language == Language.ENGLISH) R.string.language_english else R.string.language_spanish)
+
     private fun caseFor(text: String) = if (shiftState == ShiftState.OFF) text else text.uppercase()
 
     // A key is typed when the finger lifts (or when another finger lands, for fast
@@ -400,7 +426,6 @@ class KeyboardView(context: Context) : View(context) {
                 val index = event.findPointerIndex(activePointerId)
                 if (index >= 0 && pressed?.def?.code == KeyCode.Space) {
                     val x = event.getX(index)
-                    if (!cursorDrag && kotlin.math.abs(x - pressedX) > dragStart) beginCursorDrag(x)
                     if (cursorDrag) {
                         val steps = ((x - dragAnchorX) / dragStep).toInt()
                         if (steps != 0) {
@@ -410,6 +435,12 @@ class KeyboardView(context: Context) : View(context) {
                         }
                         return true
                     }
+                    if (!languageSwipe && kotlin.math.abs(x - pressedX) > swipeStart) {
+                        // Swiping before the hold: it will not become cursor mode.
+                        languageSwipe = true
+                        removeCallbacks(startCursorDrag)
+                    }
+                    if (languageSwipe) return true
                 }
                 val open = popup
                 if (open != null && index >= 0) {
@@ -474,12 +505,20 @@ class KeyboardView(context: Context) : View(context) {
         val key = pressed
         val open = popup
         val dragged = cursorDrag
+        val swiped = languageSwipe
         popup = null
         cursorDrag = false
+        languageSwipe = false
         pressed = null
         activePointerId = MotionEvent.INVALID_POINTER_ID
         if (dragged) {
             // The space was used to move the cursor: it is not typed.
+        } else if (swiped) {
+            if (commit) {
+                touchModel?.interrupt()
+                haptic(HapticFeedbackConstants.LONG_PRESS)
+                onLanguageSwipe?.invoke()
+            }
         } else if (open != null) {
             if (commit) {
                 // Not a tap at its key's position: the model must not learn it.
