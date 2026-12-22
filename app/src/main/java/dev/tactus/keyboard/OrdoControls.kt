@@ -133,7 +133,7 @@ class OrdoSegmented(context: Context, labels: List<String>) : LinearLayout(conte
         private set
 
     private val options: List<TextView>
-    private val medium = context.resources.getFont(R.font.inter_medium)
+    private val medium = context.resources.getFont(R.font.fluvent_sans_medium)
 
     init {
         orientation = HORIZONTAL

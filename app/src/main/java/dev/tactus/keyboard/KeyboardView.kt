@@ -94,7 +94,7 @@ class KeyboardView(context: Context) : View(context) {
     // keyboard's value): avoids jumps from finger tremor right on the border.
     private val hysteresis = context.dp(8f)
     // Ordo design system: radius 8 on controls and 12 on what floats, 1 px lines
-    // instead of shadows, Inter 400/500 and a single accent for what is active.
+    // instead of shadows, Fluvent Sans 400/500 and a single accent for what is active.
     private val corner = context.dp(8f)
     private val popupCorner = context.dp(12f)
     private val hairline = context.dp(1f)
@@ -120,11 +120,11 @@ class KeyboardView(context: Context) : View(context) {
     private val popupBorderColor = context.getColor(R.color.popup_border)
     private val hintColor = context.getColor(R.color.key_hint)
 
-    private val interRegular = context.resources.getFont(R.font.inter_regular)
-    private val interMedium = context.resources.getFont(R.font.inter_medium)
-    // The typeface of the keys: Inter, or the one the user picked (one weight for both).
-    private var regular = interRegular
-    private var medium = interMedium
+    private val sansRegular = context.resources.getFont(R.font.fluvent_sans_regular)
+    private val sansMedium = context.resources.getFont(R.font.fluvent_sans_medium)
+    // The typeface of the keys: Fluvent Sans, or the one the user picked (one weight for both).
+    private var regular = sansRegular
+    private var medium = sansMedium
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -170,9 +170,9 @@ class KeyboardView(context: Context) : View(context) {
     // quick swipe without holding switches the language instead.
     fun applySettings(settings: Settings) {
         val glyphs = GlyphFonts.resolve(context, settings)
-        if ((glyphs ?: interRegular) !== regular) {
-            regular = glyphs ?: interRegular
-            medium = glyphs ?: interMedium
+        if ((glyphs ?: sansRegular) !== regular) {
+            regular = glyphs ?: sansRegular
+            medium = glyphs ?: sansMedium
             invalidate()
         }
         val height = context.dp(settings.keyHeight.dp)

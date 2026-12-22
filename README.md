@@ -159,7 +159,7 @@ cd rust && cargo test
   not keep what the app marks as private (passwords, codes). A long press marks a card with
   “Remove” and one more tap removes it; if it is what is on the system clipboard right now,
   it is cleared from there too, so it does not come back until it is copied again
-- Designed with the Ordo system: Inter, a single terracotta accent, 1 px lines; icons with
+- Designed with the Ordo system: Fluvent Sans (Fluvent Serif for headings and the counter), a single terracotta accent, 1 px lines; icons with
   the Axioma stroke. The navigation bar takes the keyboard's colour
 - App with a two-step setup (it disappears once Tactus is the active keyboard), a test
   field and settings: suggestions, autocorrection, automatic capitals, double-space period,
@@ -214,5 +214,5 @@ release APK is unsigned.
 
 Tactus is free software under the GNU General Public License **version 3 only**
 (SPDX `GPL-3.0-only`). See [LICENSE](LICENSE) and [COPYRIGHT](COPYRIGHT). Third-party
-components (the AOSP dictionary, the Inter font, UniFFI, JNA…) keep their own licenses;
+components (the AOSP dictionary, the Fluvent fonts, UniFFI, JNA…) keep their own licenses;
 see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

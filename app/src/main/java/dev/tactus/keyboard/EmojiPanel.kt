@@ -30,8 +30,8 @@ class EmojiPanel(context: Context) : LinearLayout(context) {
 
     private val textColor = context.getColor(R.color.key_text)
     private val dimColor = context.getColor(R.color.text_dim)
-    private val regular = context.resources.getFont(R.font.inter_regular)
-    private val medium = context.resources.getFont(R.font.inter_medium)
+    private val regular = context.resources.getFont(R.font.fluvent_sans_regular)
+    private val medium = context.resources.getFont(R.font.fluvent_sans_medium)
     private val headerHeight = context.dp(40f).toInt()
     private val cellHeight = context.dp(42f).toInt()
 

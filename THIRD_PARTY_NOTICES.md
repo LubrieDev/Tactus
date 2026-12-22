@@ -32,14 +32,8 @@ Copyright (c) 2022 OpenAI, Shantanu Jain. The license text is in
 
 | Component | Declared license | Where it ships |
 | --- | --- | --- |
-| Inter (Regular, Medium) | SIL Open Font License 1.1 | `app/src/main/res/font/` |
-
-Copyright The Inter Project Authors. The license text is in
-[licenses/Inter-OFL.txt](licenses/Inter-OFL.txt).
-
-| Component | Declared license | Where it ships |
-| --- | --- | --- |
-| [Fluvent Serif](https://github.com/LubrieDev/Fluvent) (Regular, 1.100) | SIL Open Font License 1.1 | `app/src/main/res/font/fluvent_serif.ttf`, only in the text counter |
+| [Fluvent Sans Serif](https://github.com/LubrieDev/Fluvent) (Regular, Medium, 1.100) | SIL Open Font License 1.1 | `app/src/main/res/font/fluvent_sans_*.ttf`, the whole interface and the keys |
+| [Fluvent Serif](https://github.com/LubrieDev/Fluvent) (Regular, Medium, 1.100) | SIL Open Font License 1.1 | `app/src/main/res/font/fluvent_serif*.ttf`, headings and the text counter |
 
 Copyright 2026 The Fluvent Project Authors. The license text is in
 [licenses/Fluvent-OFL.txt](licenses/Fluvent-OFL.txt).

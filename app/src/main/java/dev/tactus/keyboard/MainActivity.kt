@@ -40,8 +40,9 @@ class MainActivity : Activity() {
 
     private val imm by lazy { getSystemService(InputMethodManager::class.java) }
     private val settings by lazy { Settings(this) }
-    private val regular by lazy { resources.getFont(R.font.inter_regular) }
-    private val medium by lazy { resources.getFont(R.font.inter_medium) }
+    private val regular by lazy { resources.getFont(R.font.fluvent_sans_regular) }
+    private val medium by lazy { resources.getFont(R.font.fluvent_sans_medium) }
+    private val serif by lazy { resources.getFont(R.font.fluvent_serif_medium) }
 
     private lateinit var statusPill: TextView
     private lateinit var setupCard: View
@@ -312,7 +313,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(px(56f), px(56f)).apply { marginStart = -px(6f) },
         )
         val titles = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        titles.addView(text(getString(R.string.app_name), 24f, R.color.key_text, medium))
+        titles.addView(text(getString(R.string.app_name), 24f, R.color.key_text, serif))
         titles.addView(text(getString(R.string.main_tagline), 14f, R.color.text_dim))
         row.addView(titles, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(8f) })
         statusPill = text("", 12f, R.color.text_dim, medium).apply {
@@ -328,7 +329,7 @@ class MainActivity : Activity() {
             background = roundRect(this@MainActivity, R.color.card_bg, 14f, R.color.key_border)
             setPadding(px(18f), px(18f), px(18f), px(10f))
         }
-        card.addView(text(getString(R.string.setup_title), 17f, R.color.key_text, medium))
+        card.addView(text(getString(R.string.setup_title), 17f, R.color.key_text, serif))
         card.addView(text(getString(R.string.setup_body), 14f, R.color.text_dim), block(top = 2f, bottom = 8f))
         enableStep = Step(1, R.string.setup_enable, R.string.setup_enable_button, primary = false) {
             startActivity(Intent(ACTION_INPUT_METHOD_SETTINGS))

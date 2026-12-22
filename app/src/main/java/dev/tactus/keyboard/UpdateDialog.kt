@@ -32,7 +32,7 @@ class UpdateDialog(private val activity: Activity, private val update: Updater.U
     private var file: File? = null
     private var waitingPermission = false
 
-    private val title = text(activity.getString(R.string.update_title, update.version), 17f, R.color.key_text, R.font.inter_medium)
+    private val title = text(activity.getString(R.string.update_title, update.version), 17f, R.color.key_text, R.font.fluvent_serif_medium)
     private val body = text(activity.getString(R.string.update_downloading, apk.name), 14f, R.color.text_dim)
     private val bar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
         max = 1000
@@ -202,7 +202,7 @@ class UpdateDialog(private val activity: Activity, private val update: Updater.U
 
     private fun button(style: Int) = Button(activity, null, 0, style).apply { minWidth = px(84f) }
 
-    private fun text(value: String, sizeSp: Float, color: Int, font: Int = R.font.inter_regular) =
+    private fun text(value: String, sizeSp: Float, color: Int, font: Int = R.font.fluvent_sans_regular) =
         TextView(activity).apply {
             text = value
             typeface = activity.resources.getFont(font)

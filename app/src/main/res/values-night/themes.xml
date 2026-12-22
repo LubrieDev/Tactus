@@ -10,6 +10,6 @@
         <item name="android:textColorPrimary">@color/key_text</item>
         <item name="android:textColorSecondary">@color/text_dim</item>
         <item name="android:textColorHint">@color/key_hint</item>
-        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:fontFamily">@font/fluvent_sans_regular</item>
     </style>
 </resources>

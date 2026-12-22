@@ -16,7 +16,7 @@ enum class GlyphFont(val id: String) {
 }
 
 /**
- * The typeface of the keys: Tactus' own (Inter) or a `.ttf`/`.otf` the user adds. The added one is copied into the app's private folder, so the original can be moved or
+ * The typeface of the keys: Tactus' own (Fluvent Sans) or a `.ttf`/`.otf` the user adds. The added one is copied into the app's private folder, so the original can be moved or
  * deleted; there is only one, a new one replaces it. Letters it lacks fall back to the system's.
  */
 object GlyphFonts {

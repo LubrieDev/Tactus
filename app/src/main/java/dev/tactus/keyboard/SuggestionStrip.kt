@@ -84,8 +84,8 @@ class SuggestionStrip(context: Context) : FrameLayout(context) {
     private val mainTextColor = context.getColor(R.color.key_text)
     private val correctionColor = context.getColor(R.color.accent_text)
     private val iconColor = context.getColor(R.color.text_dim)
-    private val regular = context.resources.getFont(R.font.inter_regular)
-    private val medium = context.resources.getFont(R.font.inter_medium)
+    private val regular = context.resources.getFont(R.font.fluvent_sans_regular)
+    private val medium = context.resources.getFont(R.font.fluvent_sans_medium)
     private val slotWords = Array(SLOT_COUNT) { "" }
     private var hasSuggestions = false
 
