@@ -39,7 +39,7 @@ Copyright The Inter Project Authors. The license text is in
 
 | Component | Declared license | Where it ships |
 | --- | --- | --- |
-| [Fluvent Serif](https://github.com/LubrieDev/Fluvent) (Regular, 1.000) | SIL Open Font License 1.1 | `app/src/main/res/font/fluvent_serif.ttf`, only in the text counter |
+| [Fluvent Serif](https://github.com/LubrieDev/Fluvent) (Regular, 1.100) | SIL Open Font License 1.1 | `app/src/main/res/font/fluvent_serif.ttf`, only in the text counter |
 
 Copyright 2026 The Fluvent Project Authors. The license text is in
 [licenses/Fluvent-OFL.txt](licenses/Fluvent-OFL.txt).
