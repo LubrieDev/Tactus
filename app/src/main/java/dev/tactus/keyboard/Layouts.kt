@@ -39,11 +39,13 @@ object Layouts {
     // reads an n as ñ ("ano" → "año"). It goes before the layouts, which use it when they
     // are created.
     private val MORE = mapOf(
-        "a" to "áàäâ", "e" to "éèëê", "i" to "íïìî", "o" to "óöòô", "u" to "úüùû",
-        "n" to "ñ", "c" to "ç",
-        "?" to "¿", "!" to "¡", "$" to "€£¥¢", "-" to "_–—", "\"" to "«»“”", "'" to "‘’",
-        "%" to "‰", "(" to "[{<", ")" to "]}>", "/" to "\\|", "*" to "•×÷", "+" to "±",
-        "." to "…", "," to ";", "=" to "≠≈", "<" to "≤", ">" to "≥",
+        "a" to "áàäâãåąæāª", "e" to "éèëêēęė", "i" to "íïìîīį", "o" to "óöòôõōœøº", "u" to "úüùûū",
+        "n" to "ñń", "c" to "çčć",
+        "1" to "½⅓¼⅕⅙⅐⅛⅑⅒", "2" to "⅔⅖", "3" to "¾⅗⅜", "4" to "⅘", "5" to "⅚⅝", "7" to "⅞", "0" to "∅ⁿ",
+        "?" to "¿‽", "!" to "¡", "$" to "€£¥¢₹₱", "-" to "_–—·", "\"" to "«»“”„", "'" to "‘’‚‹›",
+        "%" to "‰℅", "(" to "[{<", ")" to "]}>", "/" to "\\|", "*" to "•×÷★†‡", "+" to "±",
+        "#" to "№", "." to "…", "," to ";", "=" to "≠≈∞", "<" to "≤«‹⟨", ">" to "≥»›⟩",
+        "•" to "♣♠♪♥♦", "π" to "ΩΠμ", "¶" to "§", "^" to "←↑↓→", "°" to "′″", "{" to "(", "}" to ")",
     )
 
     val lettersSpanish: KeyboardLayout = letters("asdfghjklñ", emoji = false)
