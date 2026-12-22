@@ -157,11 +157,27 @@ class TactusIme : InputMethodService() {
             // Since Android 15 the keyboard is drawn under the navigation bar.
             setOnApplyWindowInsetsListener { view, insets ->
                 val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+                    // Ignoring visibility: while the foreground app hides the bar (full-screen
+                    // viewer, immersive mode) the plain inset is 0, and the padding used to stay
+                    // at 0 once the bar came back, leaving the buttons over the keys.
+                    // The tappable element is the height of the buttons the system draws over
+                    // the keyboard: with gestures it is taller than the navigation bar inset
+                    // (45 vs 144 px on a Samsung), and the IME buttons covered the bottom row.
+                    maxOf(
+                        insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom,
+                        insets.getInsets(WindowInsets.Type.tappableElement()).bottom,
+                    )
                 } else {
                     0
                 }
-                view.setPadding(0, 0, 0, bottom)
+                if (view.paddingBottom != bottom) {
+                    view.setPadding(0, 0, 0, bottom)
+                    // The window keeps the height it had with the old padding unless it is laid out again.
+                    view.post {
+                        window?.window?.setLayout(MATCH_PARENT, WRAP_CONTENT)
+                        view.requestLayout()
+                    }
+                }
                 insets
             }
             // A view set again with setInputView is not sent the insets by itself, and
@@ -203,6 +219,8 @@ class TactusIme : InputMethodService() {
         suggestionStrip?.counterAvailable = settings.textCounter && !isPassword(info)
         clearedText = null
         paintNavigationBar()
+        window?.window?.decorView?.requestApplyInsets()
+        keyboardView?.parent?.let { (it as? View)?.requestApplyInsets() }
         keyboardView?.enterAction = enterAction(info)
         keyboardView?.layout = when (info.inputType and InputType.TYPE_MASK_CLASS) {
             InputType.TYPE_CLASS_NUMBER,
