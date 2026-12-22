@@ -69,7 +69,7 @@
     <string name="learning_touch_reset">Reset</string>
     <string name="reset_touch_done">Tactus will learn again where you tap.</string>
 
-    <string name="about">Tactus %1$s · tactus-core engine %2$s</string>
+    <string name="about">Tactus %1$s · tactus-core engine %2$s · Fluvent 1.100</string>
     <string name="core_error">Could not load the Rust engine: %1$s</string>
 
     <string name="tool_settings">Settings</string>

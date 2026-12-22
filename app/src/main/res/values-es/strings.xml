@@ -68,7 +68,7 @@
     <string name="learning_touch_reset">Reiniciar</string>
     <string name="reset_touch_done">Tactus volverá a aprender dónde pulsas.</string>
 
-    <string name="about">Tactus %1$s · motor tactus-core %2$s</string>
+    <string name="about">Tactus %1$s · motor tactus-core %2$s · Fluvent 1.100</string>
     <string name="core_error">No se pudo cargar el motor Rust: %1$s</string>
 
     <string name="tool_settings">Ajustes</string>
