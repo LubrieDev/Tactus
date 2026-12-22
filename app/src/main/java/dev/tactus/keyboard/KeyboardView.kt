@@ -151,8 +151,8 @@ class KeyboardView(context: Context) : View(context) {
     private val layerName
         get() = when {
             // The Spanish one keeps the name from before English, and with it what was learned.
-            layout === Layouts.lettersSpanish -> "letters"
-            layout === Layouts.lettersEnglish -> "letters_en"
+            Layouts.isSpanishLetters(layout) -> "letters"
+            Layouts.isEnglishLetters(layout) -> "letters_en"
             layout === Layouts.moreSymbols -> "more_symbols"
             else -> "symbols"
         }
@@ -337,6 +337,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun iconFor(code: KeyCode): Int? = when (code) {
         KeyCode.Backspace -> R.drawable.ic_key_backspace
+        KeyCode.Emoji -> R.drawable.ic_key_emoji
         KeyCode.Shift -> when (shiftState) {
             ShiftState.OFF -> R.drawable.ic_key_shift
             ShiftState.ONCE -> R.drawable.ic_key_shift_on

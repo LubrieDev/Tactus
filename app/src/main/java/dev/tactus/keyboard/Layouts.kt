@@ -11,6 +11,7 @@ sealed interface KeyCode {
     data object ToSymbols : KeyCode
     data object ToMoreSymbols : KeyCode
     data object ToLetters : KeyCode
+    data object Emoji : KeyCode
 }
 
 /**
@@ -45,21 +46,32 @@ object Layouts {
         "." to "…", "," to ";", "=" to "≠≈", "<" to "≤", ">" to "≥",
     )
 
-    val lettersSpanish: KeyboardLayout = letters("asdfghjklñ")
+    val lettersSpanish: KeyboardLayout = letters("asdfghjklñ", emoji = false)
 
     /** Without the ñ: the middle row has 9 keys, centred. */
-    val lettersEnglish: KeyboardLayout = letters("asdfghjkl")
+    val lettersEnglish: KeyboardLayout = letters("asdfghjkl", emoji = false)
 
-    fun letters(language: Language) = if (language == Language.ENGLISH) lettersEnglish else lettersSpanish
+    // The same with an emoji key next to the comma, for those who turn it on.
+    private val lettersSpanishEmoji: KeyboardLayout = letters("asdfghjklñ", emoji = true)
+    private val lettersEnglishEmoji: KeyboardLayout = letters("asdfghjkl", emoji = true)
 
-    fun isLetters(layout: KeyboardLayout) = layout === lettersSpanish || layout === lettersEnglish
+    fun letters(language: Language, emoji: Boolean = false): KeyboardLayout = when {
+        language == Language.ENGLISH -> if (emoji) lettersEnglishEmoji else lettersEnglish
+        else -> if (emoji) lettersSpanishEmoji else lettersSpanish
+    }
 
-    private fun letters(middleRow: String): KeyboardLayout = listOf(
+    fun isLetters(layout: KeyboardLayout) = isSpanishLetters(layout) || isEnglishLetters(layout)
+
+    fun isSpanishLetters(layout: KeyboardLayout) = layout === lettersSpanish || layout === lettersSpanishEmoji
+
+    fun isEnglishLetters(layout: KeyboardLayout) = layout === lettersEnglish || layout === lettersEnglishEmoji
+
+    private fun letters(middleRow: String, emoji: Boolean): KeyboardLayout = listOf(
         chars("qwertyuiop"),
         chars(middleRow),
         listOf(KeyDef(KeyCode.Shift, "⇧", 1.5f)) + chars("zxcvbnm") +
             KeyDef(KeyCode.Backspace, "⌫", 1.5f),
-        bottomRow(KeyDef(KeyCode.ToSymbols, "?123", 1.5f)),
+        bottomRow(KeyDef(KeyCode.ToSymbols, "?123", 1.5f), emoji = emoji),
     )
 
     val symbols: KeyboardLayout = listOf(
@@ -75,16 +87,20 @@ object Layouts {
         chars("£€¥¢^°={}\\"),
         listOf(KeyDef(KeyCode.ToSymbols, "?123", 1.5f)) + chars("_©®™✓[]") +
             KeyDef(KeyCode.Backspace, "⌫", 1.5f),
-        bottomRow(KeyDef(KeyCode.ToLetters, "ABC", 1.5f)),
+        // The angle brackets flank the space bar here, where the other pages have comma and period.
+        bottomRow(KeyDef(KeyCode.ToLetters, "ABC", 1.5f), left = "<", right = ">"),
     )
 
-    private fun bottomRow(layerSwitch: KeyDef) = listOf(
-        layerSwitch,
-        char(","),
-        KeyDef(KeyCode.Space, "", 5f),
-        char("."),
-        KeyDef(KeyCode.Enter, "⏎", 1.5f),
-    )
+    private fun bottomRow(
+        layerSwitch: KeyDef, left: String = ",", right: String = ".", emoji: Boolean = false,
+    ) = buildList {
+        add(layerSwitch)
+        add(char(left))
+        if (emoji) add(KeyDef(KeyCode.Emoji, "☺"))
+        add(KeyDef(KeyCode.Space, "", if (emoji) 4f else 5f))
+        add(char(right))
+        add(KeyDef(KeyCode.Enter, "⏎", 1.5f))
+    }
 
     private fun char(c: String) = KeyDef(KeyCode.Text(c), c, more = MORE[c].orEmpty().map { it.toString() })
 

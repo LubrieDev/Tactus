@@ -39,8 +39,8 @@ android {
         applicationId = "dev.tactus.keyboard"
         minSdk = minSdkVersion
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.4.1"
+        versionCode = 7
+        versionName = "0.4.2"
 
         ndk { abiFilters += rustAbis }
     }

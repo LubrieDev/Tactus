@@ -67,6 +67,11 @@ class Settings(context: Context) {
         get() = prefs.getString(CUSTOM_FONT_NAME, null)
         set(value) = prefs.edit().putString(CUSTOM_FONT_NAME, value).apply()
 
+    /** An emoji key next to the comma. Off by default: not everyone wants it. */
+    var emojis: Boolean
+        get() = prefs.getBoolean(EMOJIS, false)
+        set(value) = prefs.edit().putBoolean(EMOJIS, value).apply()
+
     var checkUpdates: Boolean
         get() = prefs.getBoolean(CHECK_UPDATES, true)
         set(value) = prefs.edit().putBoolean(CHECK_UPDATES, value).apply()
@@ -77,7 +82,7 @@ class Settings(context: Context) {
     /** How long to hold a key to see its variants. Normal is Google's. */
     enum class LongPress(val ms: Long) { FAST(200L), NORMAL(300L), SLOW(450L) }
 
-    private companion object {
+    companion object {
         const val LANGUAGE = "language"
         const val SUGGESTIONS = "suggestions"
         const val AUTOCORRECT = "autocorrect"
@@ -91,6 +96,8 @@ class Settings(context: Context) {
         const val SOUND = "sound"
         const val GLYPH_FONT = "glyph_font"
         const val CUSTOM_FONT_NAME = "custom_font_name"
+        const val EMOJIS = "emojis"
         const val CHECK_UPDATES = "check_updates"
+        const val RECENT_EMOJIS = "recent_emojis"
     }
 }

@@ -143,4 +143,32 @@
     </plurals>
     <string name="setting_counter">Contador de texto</string>
     <string name="setting_counter_sub">Tokens (o200k_base), palabras y caracteres, tras la flecha de la barra</string>
+
+    <string name="setting_emojis">Tecla de emojis</string>
+    <string name="setting_emojis_sub">Una tecla junto a la coma que abre los emojis. Desactivada por defecto</string>
+    <string name="emoji_smileys">Caras</string>
+    <string name="emoji_people">Personas</string>
+    <string name="emoji_nature">Naturaleza</string>
+    <string name="emoji_food">Comida</string>
+    <string name="emoji_activities">Actividades</string>
+    <string name="emoji_travel">Viajes</string>
+    <string name="emoji_objects">Objetos</string>
+    <string name="emoji_symbols">Símbolos</string>
+    <string name="emoji_recent">Recientes</string>
+    <string name="emoji_recent_empty">Aquí aparecerán los emojis que uses</string>
+    <string name="emoji_back">ABC</string>
+    <string name="emoji_clear_recent">Borrar recientes</string>
+    <string name="emoji_delete">Borrar</string>
+
+    <string name="group_backup">Respaldo</string>
+    <string name="backup_export">Guardar una copia</string>
+    <string name="backup_export_sub">Ajustes, las palabras que respetas, dónde pulsas y la tipografía de las teclas. Incluye palabras que escribiste: guarda el archivo en privado</string>
+    <string name="backup_export_button">Guardar</string>
+    <string name="backup_import">Restaurar una copia</string>
+    <string name="backup_import_sub">Reemplaza tus ajustes y lo que Tactus aprendió por lo de un archivo que guardaste</string>
+    <string name="backup_import_button">Elegir</string>
+    <string name="backup_saved">Copia guardada.</string>
+    <string name="backup_save_failed">No se pudo guardar la copia.</string>
+    <string name="backup_restored">Copia restaurada.</string>
+    <string name="backup_invalid">Ese archivo no es una copia de Tactus.</string>
 </resources>

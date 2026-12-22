@@ -31,7 +31,11 @@ import kotlin.concurrent.thread
  * Ordo page: header, status card and groups with the title outside the box.
  */
 class MainActivity : Activity() {
-    private companion object { const val PICK_FONT = 41 }
+    private companion object {
+        const val PICK_FONT = 41
+        const val EXPORT_BACKUP = 42
+        const val IMPORT_BACKUP = 43
+    }
 
 
     private val imm by lazy { getSystemService(InputMethodManager::class.java) }
@@ -117,6 +121,9 @@ class MainActivity : Activity() {
                 switchRow(R.string.setting_signature, R.string.setting_signature_sub, settings.signatureKey) {
                     settings.signatureKey = it
                 }.view,
+                switchRow(R.string.setting_emojis, R.string.setting_emojis_sub, settings.emojis) {
+                    settings.emojis = it
+                }.view,
             ),
         )
 
@@ -147,6 +154,18 @@ class MainActivity : Activity() {
                     prefs().edit().remove(TactusIme.PREF_TOUCH_MODEL).apply()
                     toast(R.string.reset_touch_done)
                 }.view,
+            ),
+        )
+
+        column.addView(groupTitle(R.string.group_backup))
+        column.addView(
+            box(
+                actionRow(
+                    R.string.backup_export, getString(R.string.backup_export_sub), R.string.backup_export_button,
+                ) { saveBackup() }.view,
+                actionRow(
+                    R.string.backup_import, getString(R.string.backup_import_sub), R.string.backup_import_button,
+                ) { chooseBackup() }.view,
             ),
         )
 
@@ -535,12 +554,83 @@ class MainActivity : Activity() {
         startActivityForResult(intent, PICK_FONT)
     }
 
+    private fun saveBackup() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, "tactus-backup-${java.time.LocalDate.now()}.json")
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, EXPORT_BACKUP)
+    }
+
+    private fun chooseBackup() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, IMPORT_BACKUP)
+    }
+
+    private fun writeBackup(uri: Uri) = thread(name = "tactus-backup-export") {
+        val saved = try {
+            val json = Backup.export(this)
+            contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray()) } != null
+        } catch (e: Exception) {
+            false
+        }
+        runOnUiThread { toast(if (saved) R.string.backup_saved else R.string.backup_save_failed) }
+    }
+
+    /** At most [limit] bytes: a file longer than that is not a backup. */
+    private fun readUpTo(input: java.io.InputStream, limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (out.size() < limit) {
+            val n = input.read(buffer, 0, minOf(buffer.size, limit - out.size()))
+            if (n < 0) break
+            out.write(buffer, 0, n)
+        }
+        return out.toByteArray()
+    }
+
+    private fun readBackup(uri: Uri) = thread(name = "tactus-backup-import") {
+        val result = try {
+            val bytes = contentResolver.openInputStream(uri)?.use { readUpTo(it, Backup.MAX_FILE_BYTES + 1) }
+            if (bytes == null || bytes.size > Backup.MAX_FILE_BYTES) {
+                Backup.Result.NOT_A_BACKUP
+            } else {
+                Backup.restore(this, String(bytes))
+            }
+        } catch (e: Exception) {
+            Backup.Result.NOT_A_BACKUP
+        }
+        runOnUiThread {
+            if (isDestroyed) return@runOnUiThread
+            if (result == Backup.Result.RESTORED) {
+                toast(R.string.backup_restored)
+                // The controls were built with the old settings.
+                recreate()
+            } else {
+                toast(R.string.backup_invalid)
+            }
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
-        if (requestCode != PICK_FONT || resultCode != RESULT_OK || uri == null) return
+        if (resultCode != RESULT_OK || uri == null) return
+        when (requestCode) {
+            EXPORT_BACKUP -> { writeBackup(uri); return }
+            IMPORT_BACKUP -> { readBackup(uri); return }
+            PICK_FONT -> Unit
+            else -> return
+        }
         thread(name = "tactus-font-import") {
             val name = GlyphFonts.import(this, uri)
             runOnUiThread {

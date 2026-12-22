@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.65 stroke with round caps, like the other key icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,3.5A8.5,8.5 0 1,0 12,20.5A8.5,8.5 0 1,0 12,3.5Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.6,14Q12,17.4 15.4,14" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9,8.6A1.1,1.1 0 1,0 9,10.8A1.1,1.1 0 1,0 9,8.6ZM15,8.6A1.1,1.1 0 1,0 15,10.8A1.1,1.1 0 1,0 15,8.6Z" />
+</vector>

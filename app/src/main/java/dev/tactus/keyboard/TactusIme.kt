@@ -47,10 +47,18 @@ class TactusIme : InputMethodService() {
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         if (key == PREF_TOUCH_MODEL && !prefs.contains(PREF_TOUCH_MODEL)) touchModel.reset()
         if (key == PREF_USER_WORDS && !prefs.contains(PREF_USER_WORDS)) engine.importUserWords("")
+        // A backup was restored: what it brought replaces what is in memory, which would
+        // otherwise be written over it when the keyboard closes.
+        if (key == Backup.PREF_RESTORED) {
+            touchModel.reset()
+            prefs.getString(PREF_TOUCH_MODEL, null)?.let(touchModel::importState)
+            engine.importUserWords(prefs.getString(PREF_USER_WORDS, null).orEmpty())
+        }
     }
     private var keyboardView: KeyboardView? = null
     private var suggestionStrip: SuggestionStrip? = null
     private var clipboardPanel: ClipboardPanel? = null
+    private var emojiPanel: EmojiPanel? = null
     private lateinit var counter: TextCounter
     private var selectionEnd = 0
     /** Where the cursor was before Select all, to go back there on cancel. */
@@ -119,7 +127,10 @@ class TactusIme : InputMethodService() {
             onPick = ::onSuggestionPicked
             onTool = ::onTool
             onCounterShown = { shown ->
-                if (shown) setClipboardOpen(false)
+                if (shown) {
+                    setClipboardOpen(false)
+                    setEmojiOpen(false)
+                }
                 this@TactusIme.counter.row = if (shown) this.counter else null
             }
         }
@@ -135,15 +146,23 @@ class TactusIme : InputMethodService() {
             onRemove = { forgetClips(listOf(it)); show(clipHistory) }
             onClear = { forgetClips(clipHistory.toList()); show(clipHistory) }
         }
+        val emoji = EmojiPanel(this).apply {
+            visibility = View.GONE
+            onPick = ::typeEmoji
+            onBackspace = ::deleteBeforeCursor
+            onClose = { setEmojiOpen(false) }
+        }
         suggestionStrip = strip
         keyboardView = keyboard
         clipboardPanel = panel
+        emojiPanel = emoji
 
         // The panel sits on top of the keys, which still set the height.
-        val keys = FrameLayout(this).apply {
+        val keys = KeysFrame(this).apply {
             clipChildren = false
             addView(keyboard, MATCH_PARENT, WRAP_CONTENT)
             addView(panel, MATCH_PARENT, MATCH_PARENT)
+            addView(emoji, MATCH_PARENT, MATCH_PARENT)
         }
 
         return LinearLayout(this).apply {
@@ -214,6 +233,7 @@ class TactusIme : InputMethodService() {
         selectionEnd = info.initialSelEnd
         cursorBeforeSelectAll = null
         setClipboardOpen(false)
+        setEmojiOpen(false)
         // Each field starts on the tools.
         suggestionStrip?.counterOpen = false
         suggestionStrip?.counterAvailable = settings.textCounter && !isPassword(info)
@@ -226,7 +246,7 @@ class TactusIme : InputMethodService() {
             InputType.TYPE_CLASS_NUMBER,
             InputType.TYPE_CLASS_PHONE,
             InputType.TYPE_CLASS_DATETIME -> Layouts.symbols
-            else -> Layouts.letters(settings.language)
+            else -> Layouts.letters(settings.language, settings.emojis)
         }
         updateAutoCaps()
         refreshViews()
@@ -295,7 +315,8 @@ class TactusIme : InputMethodService() {
             }
             KeyCode.ToSymbols -> keyboardView?.layout = Layouts.symbols
             KeyCode.ToMoreSymbols -> keyboardView?.layout = Layouts.moreSymbols
-            KeyCode.ToLetters -> keyboardView?.layout = Layouts.letters(settings.language)
+            KeyCode.ToLetters -> keyboardView?.layout = Layouts.letters(settings.language, settings.emojis)
+            KeyCode.Emoji -> setEmojiOpen(true)
         }
         // The keyboard can stay open for hours without hiding, and if the system kills the
         // process what was learned is lost: it is also saved every so many keys.
@@ -395,9 +416,40 @@ class TactusIme : InputMethodService() {
         ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0, meta))
     }
 
+    private fun setEmojiOpen(open: Boolean) {
+        val panel = emojiPanel ?: return
+        if (open) {
+            setClipboardOpen(false)
+            panel.open()
+        }
+        panel.visibility = if (open) View.VISIBLE else View.GONE
+    }
+
+    private fun typeEmoji(emoji: String) {
+        val ic = currentInputConnection ?: return
+        ic.finishComposingText()
+        engine.reset()
+        touchModel.interrupt()
+        ic.commitText(emoji, 1)
+        recomputeAutoCaps()
+        refreshViews()
+    }
+
+    /** Deletes by the field's own rules, so an emoji that is several characters goes in one. */
+    private fun deleteBeforeCursor() {
+        val ic = currentInputConnection ?: return
+        ic.finishComposingText()
+        engine.reset()
+        touchModel.interrupt()
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+        recomputeAutoCaps()
+        refreshViews()
+    }
+
     private fun setClipboardOpen(open: Boolean) {
         val panel = clipboardPanel ?: return
         if (open) {
+            setEmojiOpen(false)
             rememberClip()
             panel.show(clipHistory)
         }
@@ -593,7 +645,7 @@ class TactusIme : InputMethodService() {
         engine.setLanguage(language)
         keyboardView?.let {
             it.language = language
-            if (Layouts.isLetters(it.layout)) it.layout = Layouts.letters(language)
+            if (Layouts.isLetters(it.layout)) it.layout = Layouts.letters(language, settings.emojis)
         }
         refreshViews()
     }
@@ -649,6 +701,26 @@ class TactusIme : InputMethodService() {
             InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
             InputType.TYPE_TEXT_VARIATION_URI,
         )
+    }
+}
+
+/**
+ * The keys set the height; the panels that take their place (clipboard, emoji) are given
+ * exactly that, so a long list inside one cannot make the whole keyboard taller.
+ */
+private class KeysFrame(context: Context) : FrameLayout(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val keys = getChildAt(0)
+        measureChild(keys, widthMeasureSpec, heightMeasureSpec)
+        val width = keys.measuredWidth
+        val height = keys.measuredHeight
+        for (i in 1 until childCount) {
+            getChildAt(i).measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+        }
+        setMeasuredDimension(width, height)
     }
 }
 

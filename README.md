@@ -39,6 +39,10 @@ app/                         Android app
     Settings.kt              User settings (SharedPreferences "tactus")
     OrdoControls.kt          Ordo switch and segmented control
     ClipboardPanel.kt        Clipboard panel
+    EmojiPanel.kt            Emoji panel (optional): recents and eight categories
+    EmojiData.kt             The emoji of each category
+    Backup.kt                Saves and restores settings and what was learned as JSON
+    GlyphFonts.kt            The key typeface: built-in, or a .ttf/.otf the user adds
     SwapIconDrawable.kt      Icon that turns into another one
     Updater.kt               Checks GitHub Releases, downloads and installs updates
     UpdateDialog.kt          The “Update now” dialog
@@ -105,7 +109,7 @@ cd rust && cargo test
 ## What this first version includes
 
 - QWERTY layout, with ñ in Spanish and without it in English, a numbers and symbols layer and a second layer
-  (`=\<`) with ~ | • √ π ÷ × £ € ¥ ° { } © ™ ✓ and others
+  (`=\<`) with ~ | • √ π ÷ × £ € ¥ ° { } © ™ ✓ and others, and `<` `>` on both sides of the space bar
 - Shift (one letter), Caps Lock (second tap) and automatic capital at the start of a sentence
 - Suggestions and autocorrection in Spanish or English, chosen in the app or with a quick
   swipe over the space bar, which shows the current one
@@ -143,6 +147,14 @@ cd rust && cargo test
   some apps do that without saying, and then the numbers are lower than the real ones.
   Token counts are of the plain text: they do not include an API's message format, nor
   match other models' tokenizers. It can be turned off in the app
+- Optional emoji key (off by default, in the app's settings): it sits next to the comma
+  and opens a panel in place of the keys, with the recent ones and eight categories, "ABC"
+  to go back and a Delete key that repeats when held. Emoji the phone's font cannot draw are
+  left out, and the recents can be cleared with one button
+- Backup: the app saves the settings, the words you keep, where you press and the key
+  typeface to a JSON file, and restores them from one. Restoring accepts only known keys with
+  valid values, so an edited or foreign file cannot set anything else. The clipboard is never
+  included, since it only lives in memory on purpose
 - Clipboard with the last 30 copied items, in a two-column grid, in memory only; it does
   not keep what the app marks as private (passwords, codes). A long press marks a card with
   “Remove” and one more tap removes it; if it is what is on the system clipboard right now,

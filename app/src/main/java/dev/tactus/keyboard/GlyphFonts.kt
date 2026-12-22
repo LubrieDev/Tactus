@@ -86,6 +86,28 @@ object GlyphFonts {
         }
     }
 
+    fun exists(context: Context) = file(context).isFile
+
+    /** The bytes of the added font, to put in a backup; `null` if there is none. */
+    fun bytes(context: Context): ByteArray? = file(context).takeIf { it.isFile }?.readBytes()
+
+    /** Installs a font from a backup. Blocks. Returns whether it was a usable font. */
+    fun restore(context: Context, data: ByteArray): Boolean {
+        if (data.isEmpty() || data.size > MAX_BYTES) return false
+        val temp = File(context.filesDir, "glyph_font.tmp")
+        try {
+            temp.writeBytes(data)
+            if (!looksLikeFont(temp) || load(temp) == null) return false
+            val target = file(context)
+            target.delete()
+            return temp.renameTo(target)
+        } catch (e: Exception) {
+            return false
+        } finally {
+            temp.delete()
+        }
+    }
+
     private fun displayName(context: Context, uri: Uri): String {
         val name = try {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
