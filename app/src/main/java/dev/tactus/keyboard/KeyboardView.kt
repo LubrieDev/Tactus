@@ -391,7 +391,8 @@ class KeyboardView(context: Context) : View(context) {
 
     /**
      * A row of options right above the key. The first sits over the finger and the rest
-     * extends towards the side with more room. Over the top row it leaves the view and
+     * extends towards the side with more room; what does not fit there continues on the
+     * other side, so the first one does not move away from the finger. Over the top row it leaves the view and
      * covers the suggestion strip (the container does not clip its children).
      */
     private fun buildPopup(key: PlacedKey): Popup {
@@ -399,8 +400,13 @@ class KeyboardView(context: Context) : View(context) {
         val h = key.rect.height()
         val towardsLeft = key.hitRect.centerX() > width / 2f
         val bottom = key.rect.top - verticalGap
+        val space = if (towardsLeft) key.hitRect.right else width - key.hitRect.left
+        // The 0.01 absorbs float rounding when the keys fit exactly.
+        val room = (space / w + 0.01f).toInt()
+        val direction = if (towardsLeft) -1 else 1
         val rects = key.def.more.indices.map { i ->
-            val left = key.hitRect.left + (if (towardsLeft) -i else i) * w
+            val slot = if (i < room) i else room - i - 1
+            val left = key.hitRect.left + direction * slot * w
             RectF(left, bottom - h, left + w, bottom)
         }
         val frame = RectF(rects.minOf { it.left }, bottom - h, rects.maxOf { it.right }, bottom)
