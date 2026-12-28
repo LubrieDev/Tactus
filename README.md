@@ -2,16 +2,24 @@
 
 A keyboard for Android. The interface is written in **Kotlin** and the text logic in **Rust**; the two are connected with [UniFFI](https://github.com/mozilla/uniffi-rs).
 
-<p align="center">
-  <img src="docs/screenshots/autocorrect.png" width="200" alt="Autocorrection: “tambien” will be corrected to “también”">
-  <img src="docs/screenshots/long-press.png" width="200" alt="Holding the n shows the ñ">
-  <img src="docs/screenshots/clipboard-dark.png" width="200" alt="Clipboard in dark mode">
-</p>
-<p align="center">
-  <img src="docs/screenshots/symbols-dark.png" width="200" alt="Numbers and symbols layer">
-  <img src="docs/screenshots/app-light.png" width="200" alt="The Tactus app">
-  <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings in dark mode">
-</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/cover-dark.png"><img src="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/cover-light.png" alt="Tactus on a phone, holding the o to type ó" width="100%"></picture>
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/themes-dark.png"><img src="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/themes-light.png" alt="The same screen in light and dark" width="100%"></picture>
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/accents-dark.png"><img src="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/accents-light.png" alt="The long-press options of the o, with ó under the finger" width="100%"></picture>
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/typing-dark.png"><img src="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/typing-light.png" alt="Autocorrection and the symbols page" width="100%"></picture>
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/clipboard-dark.png"><img src="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/clipboard-light.png" alt="The clipboard panel" width="100%"></picture>
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/yours-dark.png"><img src="https://raw.githubusercontent.com/LubrieDev/Tactus/main/docs/images/yours-light.png" alt="The settings of Tactus" width="100%"></picture>
+
+The pictures are real captures from an emulator. [scripts/showcase/](scripts/showcase/) takes them again: `capture.py`, then `render.py`, which needs a checkout of [Design](https://github.com/LubrieDev/Design) next to this one.
 
 ```
 ┌───────────────────── app (Kotlin) ─────────────────────┐

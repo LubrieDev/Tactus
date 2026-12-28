@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     The pictures of docs/images/. render.py opens it as ?plate=cover&theme=dark&design=file:///…/Design
+     A picture is a window over a capture: data-box holds the CSS pixels it shows, x0 y0 x1 y1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tactus: plates</title>
+<style>
+  body { margin: 0; }
+  .plate { zoom: 1.25; position: relative; box-sizing: border-box; width: 1280px; padding: 80px; overflow: hidden; background: var(--ds-window); color: var(--ds-text); }
+  .plate:not(.on) { display: none; }
+  h1 { margin: 0 0 0 -4px; font: 500 144px/1 "Fluvent Serif", serif; }
+  p { margin: 24px 0 0; color: var(--ds-text-dim); font: 32px/1.35 "Fluvent Sans Serif", sans-serif; }
+  .tag { position: absolute; top: 80px; right: 80px; margin: 0; color: var(--ds-text-dim); font: 24px "Fluvent Mono", monospace; }
+  .pictures { display: flex; gap: 28px; margin-top: 56px; }
+  .picture { position: relative; flex: none; overflow: hidden; border-radius: 28px; box-shadow: 0 0 0 1px var(--ds-border-strong), var(--ds-shadow-float); }
+  .side { display: flex; align-items: center; justify-content: space-between; }
+
+  [data-plate="cover"] { height: 720px; }
+  [data-plate="cover"] h1 { font-size: 168px; }
+  [data-plate="cover"] .side { height: 560px; }
+  [data-plate="cover"] .picture { position: absolute; border-radius: 30px; }
+  [data-plate="cover"] .back { right: 236px; top: 88px; border-radius: 24px; }
+  [data-plate="cover"] .front { right: 64px; top: 56px; }
+
+  [data-plate="themes"] .picture { border-radius: 40px; }
+  [data-plate="themes"] img + img { clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }
+  [data-plate="yours"] .pictures { align-items: flex-start; }
+</style>
+</head>
+<body>
+<section class="plate" data-plate="cover">
+  <div class="side"><div><h1>Tactus</h1><p>A keyboard that learns<br>how you type</p></div></div>
+  <div class="picture back" data-capture="app" data-scheme="other" data-box="0 0 390 844" data-width="250"></div>
+  <div class="picture front" data-capture="long-press" data-box="0 0 390 844" data-width="280"></div>
+</section>
+
+<section class="plate" data-plate="themes">
+  <div class="side">
+    <div><h1>Light<br>&amp; dark</h1><p>It follows<br>the phone</p></div>
+    <div class="picture" data-capture="autocorrect" data-scheme="both" data-box="0 0 390 844" data-width="420"></div>
+  </div>
+</section>
+
+<section class="plate" data-plate="accents">
+  <h1>Accents</h1>
+  <p>Hold a key: the first option is already under your finger</p>
+  <div class="pictures">
+    <div class="picture" data-capture="long-press" data-box="0 600 390 844" data-width="1120"></div>
+  </div>
+</section>
+
+<section class="plate" data-plate="typing">
+  <h1>Typing</h1>
+  <p>Autocorrect, suggestions and every symbol at hand</p>
+  <div class="tag">the keyboard stays offline</div>
+  <div class="pictures">
+    <div class="picture" data-capture="autocorrect" data-box="0 608 390 844" data-width="546"></div>
+    <div class="picture" data-capture="symbols" data-box="0 608 390 844" data-width="546"></div>
+  </div>
+</section>
+
+<section class="plate" data-plate="clipboard">
+  <div class="side">
+    <div><h1>Paste<br>again</h1><p>What you copied,<br>one tap away</p></div>
+    <div class="picture" data-capture="clipboard" data-box="0 608 390 770" data-width="660"></div>
+  </div>
+</section>
+
+<section class="plate" data-plate="yours">
+  <h1>Yours</h1>
+  <p>Language, key height, typeface and touch</p>
+  <div class="pictures">
+    <div class="picture" data-capture="app" data-box="0 36 390 816" data-width="546"></div>
+    <div class="picture" data-capture="settings" data-box="0 66 390 788" data-width="546"></div>
+  </div>
+</section>
+
+<script>
+const params = new URLSearchParams(location.search);
+const theme = params.get('theme');
+document.documentElement.dataset.theme = theme;
+document.head.insertAdjacentHTML('afterbegin', `<link rel="stylesheet" href="${params.get('design')}/tokens/web/design.css">`);
+document.querySelector(`[data-plate="${params.get('plate')}"]`).classList.add('on');
+const other = theme === 'dark' ? 'light' : 'dark';
+for (const box of document.querySelectorAll('.on [data-capture]')) {
+  const [x0, y0, x1, y1] = box.dataset.box.split(' ').map(Number);
+  const s = box.dataset.width / (x1 - x0);
+  box.style.width = `${box.dataset.width}px`;
+  box.style.height = `${Math.round((y1 - y0) * s)}px`;
+  const schemes = { other: [other], both: ['light', 'dark'] }[box.dataset.scheme] ?? [theme];
+  for (const scheme of schemes) {
+    const img = document.createElement('img');
+    img.src = `../../docs/images/app/${box.dataset.capture}-${scheme}.png`;
+    img.style.cssText = `position:absolute; max-width:none; width:${390 * s}px; left:${-x0 * s}px; top:${-y0 * s}px`;
+    box.append(img);
+  }
+}
+</script>
+</body>
+</html>
